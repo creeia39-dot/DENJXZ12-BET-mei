@@ -1,0 +1,6 @@
+{
+  "name": "FC24 Penalty AI",
+  "description": "Analyse et pronostics automatisés pour matchs virtuels FIFA / EA Sports FC26 Penalty basés sur les données réelles 1xBet.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

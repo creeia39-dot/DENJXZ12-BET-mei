@@ -1,0 +1,123 @@
+{
+  "subscriptionsEnabled": true,
+  "suspensionMessage": "Les abonnements VIP sont temporairement désactivés pour le moment. Ils seront réactivés prochainement par l’administrateur DENJXZ12 BET.",
+  "autoReactivateEnabled": false,
+  "reactivationScheduledAt": null,
+  "reactivatedAt": "2026-12-24T00:00:00.000Z",
+  "christmasPromo": {
+    "enabled": false,
+    "title": "",
+    "badgeText": "",
+    "description": ""
+  },
+  "reopeningAnnouncement": {
+    "enabled": false,
+    "title": "",
+    "message": ""
+  },
+  "plans": [
+    {
+      "id": "vip-7d",
+      "label": "VIP 7 JOURS",
+      "emoji": "🥈",
+      "badgeText": "7 JOURS",
+      "description": "7 jours · Tous les pronostics VIP · Football réel, FIFA et SEGA · Analyses des matchs",
+      "features": [
+        "Durée : 7 jours",
+        "Tous les pronostics VIP",
+        "Football réel, FIFA et SEGA",
+        "Analyses des matchs"
+      ],
+      "durationDays": 7,
+      "basePriceFCFA": 500,
+      "discountPercent": 0,
+      "isPopular": false
+    },
+    {
+      "id": "vip-15d",
+      "label": "VIP 15 JOURS",
+      "emoji": "⚡",
+      "badgeText": "15 JOURS",
+      "description": "15 jours · Tous les pronostics VIP · Football réel, FIFA et SEGA · Coupons VIP",
+      "features": [
+        "Durée : 15 jours",
+        "Tous les pronostics VIP",
+        "Football réel, FIFA et SEGA",
+        "Coupons & analyses détaillées"
+      ],
+      "durationDays": 15,
+      "basePriceFCFA": 750,
+      "discountPercent": 0,
+      "isPopular": false
+    },
+    {
+      "id": "vip-30d",
+      "label": "VIP 30 JOURS",
+      "emoji": "👑",
+      "badgeText": "30 JOURS",
+      "description": "30 jours · Tous les pronostics · Tous les coupons VIP · Scores exacts & analyses approfondies",
+      "features": [
+        "Durée : 30 jours",
+        "Tous les pronostics VIP",
+        "Tous les coupons VIP",
+        "Scores exacts & analyses approfondies"
+      ],
+      "durationDays": 30,
+      "basePriceFCFA": 1000,
+      "discountPercent": 0,
+      "isPopular": true
+    },
+    {
+      "id": "vip-3m",
+      "label": "VIP 3 MOIS",
+      "emoji": "💎",
+      "badgeText": "3 MOIS",
+      "description": "3 mois (90 jours) · Accès complet VIP · Football réel, FIFA, SEGA & coupons",
+      "features": [
+        "Durée : 3 mois (90 jours)",
+        "Accès complet Football, FIFA & SEGA",
+        "Tous les coupons VIP",
+        "Scores exacts & analyses approfondies"
+      ],
+      "durationDays": 90,
+      "basePriceFCFA": 2500,
+      "discountPercent": 0,
+      "isPopular": false
+    },
+    {
+      "id": "vip-6m",
+      "label": "VIP 6 MOIS",
+      "emoji": "🏆",
+      "badgeText": "6 MOIS",
+      "description": "6 mois (180 jours) · Accès complet VIP · Football réel, FIFA, SEGA & coupons",
+      "features": [
+        "Durée : 6 mois (180 jours)",
+        "Accès complet Football, FIFA & SEGA",
+        "Tous les coupons VIP",
+        "Scores exacts & analyses approfondies"
+      ],
+      "durationDays": 180,
+      "basePriceFCFA": 4000,
+      "discountPercent": 0,
+      "isPopular": false
+    },
+    {
+      "id": "vip-12m",
+      "label": "VIP 12 MOIS",
+      "emoji": "🌟",
+      "badgeText": "12 MOIS",
+      "description": "12 mois (365 jours) · Accès annuel complet VIP · Football réel, FIFA, SEGA & coupons",
+      "features": [
+        "Durée : 12 mois (1 an)",
+        "Accès complet Football, FIFA & SEGA",
+        "Tous les coupons VIP",
+        "Scores exacts & analyses approfondies"
+      ],
+      "durationDays": 365,
+      "basePriceFCFA": 7000,
+      "discountPercent": 0,
+      "isPopular": false
+    }
+  ],
+  "updatedAt": "2026-12-24T00:00:00.000Z"
+}

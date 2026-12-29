@@ -1,0 +1,2150 @@
+{
+  "data": {
+    "sourceUrl": "https://spacemantracker.com/api/v1/game.json",
+    "fetchedAt": "2026-12-25T12:26:33.565Z",
+    "meta": {
+      "source": "simulation",
+      "isModeled": true,
+      "disclaimer": "Simulated, model-based sample derived from the published RTP. Not observed casino results.",
+      "license": "CC BY 4.0",
+      "modelVersion": "v3",
+      "generatedAt": "2026-12-25T00:00:00.000Z"
+    },
+    "game": {
+      "slug": "spaceman",
+      "name": "Spaceman",
+      "provider": "Pragmatic Play",
+      "kind": "crash",
+      "theoreticalRtpPct": 96.5,
+      "maxMultiplier": 5000
+    },
+    "bigThreshold": 10,
+    "bandLabels": [
+      "<2x",
+      "2-5x",
+      "5-10x",
+      "10-50x",
+      "50x+"
+    ],
+    "firstDay": "2026-07-01",
+    "lastDay": "2026-12-24",
+    "windows": {
+      "7d": {
+        "period": "7d",
+        "label": "7 jours",
+        "days": 7,
+        "rounds": 26427,
+        "big": 2526,
+        "bigRatePct": 9.6,
+        "avgMultiplier": 9.66,
+        "bands": [
+          {
+            "label": "<2x",
+            "count": 13708,
+            "percent": 51.9
+          },
+          {
+            "label": "2-5x",
+            "count": 7508,
+            "percent": 28.4
+          },
+          {
+            "label": "5-10x",
+            "count": 2685,
+            "percent": 10.2
+          },
+          {
+            "label": "10-50x",
+            "count": 2061,
+            "percent": 7.8
+          },
+          {
+            "label": "50x+",
+            "count": 465,
+            "percent": 1.8
+          }
+        ],
+        "longestGap": 65,
+        "peakHour": 3,
+        "max": {
+          "date": "2026-12-20",
+          "t": 39050576,
+          "timeUtc": "10:50:50",
+          "m": 5000
+        }
+      },
+      "30d": {
+        "period": "30d",
+        "label": "30 jours",
+        "days": 30,
+        "rounds": 113349,
+        "big": 10876,
+        "bigRatePct": 9.6,
+        "avgMultiplier": 9.27,
+        "bands": [
+          {
+            "label": "<2x",
+            "count": 58723,
+            "percent": 51.8
+          },
+          {
+            "label": "2-5x",
+            "count": 32691,
+            "percent": 28.8
+          },
+          {
+            "label": "5-10x",
+            "count": 11059,
+            "percent": 9.8
+          },
+          {
+            "label": "10-50x",
+            "count": 8780,
+            "percent": 7.7
+          },
+          {
+            "label": "50x+",
+            "count": 2096,
+            "percent": 1.8
+          }
+        ],
+        "longestGap": 92,
+        "peakHour": 3,
+        "max": {
+          "date": "2026-11-25",
+          "t": 47913671,
+          "timeUtc": "13:18:33",
+          "m": 5000
+        }
+      },
+      "90d": {
+        "period": "90d",
+        "label": "90 jours",
+        "days": 90,
+        "rounds": 340178,
+        "big": 32640,
+        "bigRatePct": 9.6,
+        "avgMultiplier": 9.12,
+        "bands": [
+          {
+            "label": "<2x",
+            "count": 176209,
+            "percent": 51.8
+          },
+          {
+            "label": "2-5x",
+            "count": 98549,
+            "percent": 29
+          },
+          {
+            "label": "5-10x",
+            "count": 32780,
+            "percent": 9.6
+          },
+          {
+            "label": "10-50x",
+            "count": 26222,
+            "percent": 7.7
+          },
+          {
+            "label": "50x+",
+            "count": 6418,
+            "percent": 1.9
+          }
+        ],
+        "longestGap": 93,
+        "peakHour": 5,
+        "max": {
+          "date": "2026-09-26",
+          "t": 32013959,
+          "timeUtc": "08:53:33",
+          "m": 5000
+        }
+      },
+      "all": {
+        "period": "all",
+        "label": "Historique global",
+        "days": 177,
+        "rounds": 668426,
+        "big": 64598,
+        "bigRatePct": 9.7,
+        "avgMultiplier": 9.1,
+        "bands": [
+          {
+            "label": "<2x",
+            "count": 346102,
+            "percent": 51.8
+          },
+          {
+            "label": "2-5x",
+            "count": 193311,
+            "percent": 28.9
+          },
+          {
+            "label": "5-10x",
+            "count": 64415,
+            "percent": 9.6
+          },
+          {
+            "label": "10-50x",
+            "count": 51727,
+            "percent": 7.7
+          },
+          {
+            "label": "50x+",
+            "count": 12871,
+            "percent": 1.9
+          }
+        ],
+        "longestGap": 109,
+        "peakHour": 5,
+        "max": {
+          "date": "2026-07-01",
+          "t": 45257855,
+          "timeUtc": "12:34:17",
+          "m": 5000
+        }
+      }
+    },
+    "records": {
+      "monthlyBest": [
+        {
+          "date": "2026-07-01",
+          "t": 45257855,
+          "timeUtc": "12:34:17",
+          "m": 5000
+        },
+        {
+          "date": "2026-08-07",
+          "t": 40458677,
+          "timeUtc": "11:14:18",
+          "m": 5000
+        },
+        {
+          "date": "2026-09-02",
+          "t": 38608043,
+          "timeUtc": "10:43:28",
+          "m": 5000
+        },
+        {
+          "date": "2026-10-03",
+          "t": 18834595,
+          "timeUtc": "05:13:54",
+          "m": 5000
+        },
+        {
+          "date": "2026-11-01",
+          "t": 2876438,
+          "timeUtc": "00:47:56",
+          "m": 5000
+        },
+        {
+          "date": "2026-12-01",
+          "t": 40082115,
+          "timeUtc": "11:08:02",
+          "m": 5000
+        }
+      ],
+      "top": [
+        {
+          "date": "2026-07-01",
+          "t": 45257855,
+          "timeUtc": "12:34:17",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-03",
+          "t": 70230171,
+          "timeUtc": "19:30:30",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-03",
+          "t": 86363778,
+          "timeUtc": "23:59:23",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-05",
+          "t": 3176411,
+          "timeUtc": "00:52:56",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-06",
+          "t": 441468,
+          "timeUtc": "00:07:21",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-06",
+          "t": 22917539,
+          "timeUtc": "06:21:57",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-09",
+          "t": 55294284,
+          "timeUtc": "15:21:34",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-10",
+          "t": 41039906,
+          "timeUtc": "11:23:59",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-11",
+          "t": 11519210,
+          "timeUtc": "03:11:59",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-11",
+          "t": 71369800,
+          "timeUtc": "19:49:29",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-11",
+          "t": 80808518,
+          "timeUtc": "22:26:48",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-13",
+          "t": 2871980,
+          "timeUtc": "00:47:51",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-14",
+          "t": 16859297,
+          "timeUtc": "04:40:59",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-15",
+          "t": 34181085,
+          "timeUtc": "09:29:41",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-16",
+          "t": 36284748,
+          "timeUtc": "10:04:44",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-17",
+          "t": 73260418,
+          "timeUtc": "20:21:00",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-18",
+          "t": 27504589,
+          "timeUtc": "07:38:24",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-19",
+          "t": 23691742,
+          "timeUtc": "06:34:51",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-20",
+          "t": 29421546,
+          "timeUtc": "08:10:21",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-21",
+          "t": 57488946,
+          "timeUtc": "15:58:08",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-22",
+          "t": 35882596,
+          "timeUtc": "09:58:02",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-22",
+          "t": 76569147,
+          "timeUtc": "21:16:09",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-23",
+          "t": 37192628,
+          "timeUtc": "10:19:52",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-23",
+          "t": 70652210,
+          "timeUtc": "19:37:32",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-24",
+          "t": 35964008,
+          "timeUtc": "09:59:24",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-25",
+          "t": 4684935,
+          "timeUtc": "01:18:04",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-25",
+          "t": 32383027,
+          "timeUtc": "08:59:43",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-25",
+          "t": 69162864,
+          "timeUtc": "19:12:42",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-26",
+          "t": 19408138,
+          "timeUtc": "05:23:28",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-26",
+          "t": 44426656,
+          "timeUtc": "12:20:26",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-26",
+          "t": 53483815,
+          "timeUtc": "14:51:23",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-27",
+          "t": 55734914,
+          "timeUtc": "15:28:54",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-27",
+          "t": 81408621,
+          "timeUtc": "22:36:48",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-30",
+          "t": 23503054,
+          "timeUtc": "06:31:43",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-31",
+          "t": 4895587,
+          "timeUtc": "01:21:35",
+          "m": 5000
+        },
+        {
+          "date": "2026-07-31",
+          "t": 37635235,
+          "timeUtc": "10:27:15",
+          "m": 5000
+        },
+        {
+          "date": "2026-08-07",
+          "t": 40458677,
+          "timeUtc": "11:14:18",
+          "m": 5000
+        },
+        {
+          "date": "2026-08-10",
+          "t": 73510362,
+          "timeUtc": "20:25:10",
+          "m": 5000
+        },
+        {
+          "date": "2026-08-13",
+          "t": 1622428,
+          "timeUtc": "00:27:02",
+          "m": 5000
+        },
+        {
+          "date": "2026-08-13",
+          "t": 66748510,
+          "timeUtc": "18:32:28",
+          "m": 5000
+        },
+        {
+          "date": "2026-08-16",
+          "t": 44394482,
+          "timeUtc": "12:19:54",
+          "m": 5000
+        },
+        {
+          "date": "2026-08-17",
+          "t": 55701671,
+          "timeUtc": "15:28:21",
+          "m": 5000
+        },
+        {
+          "date": "2026-08-21",
+          "t": 35727145,
+          "timeUtc": "09:55:27",
+          "m": 5000
+        },
+        {
+          "date": "2026-08-22",
+          "t": 49751823,
+          "timeUtc": "13:49:11",
+          "m": 5000
+        },
+        {
+          "date": "2026-08-22",
+          "t": 82834218,
+          "timeUtc": "23:00:34",
+          "m": 5000
+        },
+        {
+          "date": "2026-08-23",
+          "t": 77863371,
+          "timeUtc": "21:37:43",
+          "m": 5000
+        },
+        {
+          "date": "2026-08-24",
+          "t": 61879302,
+          "timeUtc": "17:11:19",
+          "m": 5000
+        },
+        {
+          "date": "2026-08-28",
+          "t": 73127881,
+          "timeUtc": "20:18:47",
+          "m": 5000
+        },
+        {
+          "date": "2026-08-29",
+          "t": 9122714,
+          "timeUtc": "02:32:02",
+          "m": 5000
+        },
+        {
+          "date": "2026-08-29",
+          "t": 18934754,
+          "timeUtc": "05:15:34",
+          "m": 5000
+        }
+      ]
+    },
+    "daily": [
+      {
+        "date": "2026-07-01",
+        "label": "01/07",
+        "rounds": 3792,
+        "big": 370,
+        "bigRatePct": 9.8,
+        "max": 5000,
+        "maxTimeUtc": "12:34:17"
+      },
+      {
+        "date": "2026-07-02",
+        "label": "02/07",
+        "rounds": 3814,
+        "big": 347,
+        "bigRatePct": 9.1,
+        "max": 2341.74,
+        "maxTimeUtc": "13:45:10"
+      },
+      {
+        "date": "2026-07-03",
+        "label": "03/07",
+        "rounds": 3752,
+        "big": 377,
+        "bigRatePct": 10,
+        "max": 5000,
+        "maxTimeUtc": "19:30:30"
+      },
+      {
+        "date": "2026-07-04",
+        "label": "04/07",
+        "rounds": 3704,
+        "big": 383,
+        "bigRatePct": 10.3,
+        "max": 1911.66,
+        "maxTimeUtc": "06:48:49"
+      },
+      {
+        "date": "2026-07-05",
+        "label": "05/07",
+        "rounds": 3829,
+        "big": 343,
+        "bigRatePct": 9,
+        "max": 5000,
+        "maxTimeUtc": "00:52:56"
+      },
+      {
+        "date": "2026-07-06",
+        "label": "06/07",
+        "rounds": 3713,
+        "big": 395,
+        "bigRatePct": 10.6,
+        "max": 5000,
+        "maxTimeUtc": "00:07:21"
+      },
+      {
+        "date": "2026-07-07",
+        "label": "07/07",
+        "rounds": 3731,
+        "big": 371,
+        "bigRatePct": 9.9,
+        "max": 2512.34,
+        "maxTimeUtc": "02:44:19"
+      },
+      {
+        "date": "2026-07-08",
+        "label": "08/07",
+        "rounds": 3773,
+        "big": 391,
+        "bigRatePct": 10.4,
+        "max": 2233.39,
+        "maxTimeUtc": "08:18:17"
+      },
+      {
+        "date": "2026-07-09",
+        "label": "09/07",
+        "rounds": 3723,
+        "big": 384,
+        "bigRatePct": 10.3,
+        "max": 5000,
+        "maxTimeUtc": "15:21:34"
+      },
+      {
+        "date": "2026-07-10",
+        "label": "10/07",
+        "rounds": 3710,
+        "big": 372,
+        "bigRatePct": 10,
+        "max": 5000,
+        "maxTimeUtc": "11:23:59"
+      },
+      {
+        "date": "2026-07-11",
+        "label": "11/07",
+        "rounds": 3827,
+        "big": 369,
+        "bigRatePct": 9.6,
+        "max": 5000,
+        "maxTimeUtc": "03:11:59"
+      },
+      {
+        "date": "2026-07-12",
+        "label": "12/07",
+        "rounds": 3813,
+        "big": 349,
+        "bigRatePct": 9.2,
+        "max": 1136.31,
+        "maxTimeUtc": "08:15:45"
+      },
+      {
+        "date": "2026-07-13",
+        "label": "13/07",
+        "rounds": 3698,
+        "big": 369,
+        "bigRatePct": 10,
+        "max": 5000,
+        "maxTimeUtc": "00:47:51"
+      },
+      {
+        "date": "2026-07-14",
+        "label": "14/07",
+        "rounds": 3770,
+        "big": 372,
+        "bigRatePct": 9.9,
+        "max": 5000,
+        "maxTimeUtc": "04:40:59"
+      },
+      {
+        "date": "2026-07-15",
+        "label": "15/07",
+        "rounds": 3799,
+        "big": 362,
+        "bigRatePct": 9.5,
+        "max": 5000,
+        "maxTimeUtc": "09:29:41"
+      },
+      {
+        "date": "2026-07-16",
+        "label": "16/07",
+        "rounds": 3764,
+        "big": 378,
+        "bigRatePct": 10,
+        "max": 5000,
+        "maxTimeUtc": "10:04:44"
+      },
+      {
+        "date": "2026-07-17",
+        "label": "17/07",
+        "rounds": 3831,
+        "big": 373,
+        "bigRatePct": 9.7,
+        "max": 5000,
+        "maxTimeUtc": "20:21:00"
+      },
+      {
+        "date": "2026-07-18",
+        "label": "18/07",
+        "rounds": 3751,
+        "big": 343,
+        "bigRatePct": 9.1,
+        "max": 5000,
+        "maxTimeUtc": "07:38:24"
+      },
+      {
+        "date": "2026-07-19",
+        "label": "19/07",
+        "rounds": 3793,
+        "big": 365,
+        "bigRatePct": 9.6,
+        "max": 5000,
+        "maxTimeUtc": "06:34:51"
+      },
+      {
+        "date": "2026-07-20",
+        "label": "20/07",
+        "rounds": 3764,
+        "big": 350,
+        "bigRatePct": 9.3,
+        "max": 5000,
+        "maxTimeUtc": "08:10:21"
+      },
+      {
+        "date": "2026-07-21",
+        "label": "21/07",
+        "rounds": 3737,
+        "big": 362,
+        "bigRatePct": 9.7,
+        "max": 5000,
+        "maxTimeUtc": "15:58:08"
+      },
+      {
+        "date": "2026-07-22",
+        "label": "22/07",
+        "rounds": 3794,
+        "big": 360,
+        "bigRatePct": 9.5,
+        "max": 5000,
+        "maxTimeUtc": "09:58:02"
+      },
+      {
+        "date": "2026-07-23",
+        "label": "23/07",
+        "rounds": 3739,
+        "big": 359,
+        "bigRatePct": 9.6,
+        "max": 5000,
+        "maxTimeUtc": "10:19:52"
+      },
+      {
+        "date": "2026-07-24",
+        "label": "24/07",
+        "rounds": 3746,
+        "big": 393,
+        "bigRatePct": 10.5,
+        "max": 5000,
+        "maxTimeUtc": "09:59:24"
+      },
+      {
+        "date": "2026-07-25",
+        "label": "25/07",
+        "rounds": 3774,
+        "big": 367,
+        "bigRatePct": 9.7,
+        "max": 5000,
+        "maxTimeUtc": "01:18:04"
+      },
+      {
+        "date": "2026-07-26",
+        "label": "26/07",
+        "rounds": 3745,
+        "big": 360,
+        "bigRatePct": 9.6,
+        "max": 5000,
+        "maxTimeUtc": "05:23:28"
+      },
+      {
+        "date": "2026-07-27",
+        "label": "27/07",
+        "rounds": 3780,
+        "big": 366,
+        "bigRatePct": 9.7,
+        "max": 5000,
+        "maxTimeUtc": "15:28:54"
+      },
+      {
+        "date": "2026-07-28",
+        "label": "28/07",
+        "rounds": 3812,
+        "big": 368,
+        "bigRatePct": 9.7,
+        "max": 1016.24,
+        "maxTimeUtc": "21:07:25"
+      },
+      {
+        "date": "2026-07-29",
+        "label": "29/07",
+        "rounds": 3712,
+        "big": 366,
+        "bigRatePct": 9.9,
+        "max": 2653.25,
+        "maxTimeUtc": "01:06:13"
+      },
+      {
+        "date": "2026-07-30",
+        "label": "30/07",
+        "rounds": 3779,
+        "big": 345,
+        "bigRatePct": 9.1,
+        "max": 5000,
+        "maxTimeUtc": "06:31:43"
+      },
+      {
+        "date": "2026-07-31",
+        "label": "31/07",
+        "rounds": 3766,
+        "big": 387,
+        "bigRatePct": 10.3,
+        "max": 5000,
+        "maxTimeUtc": "01:21:35"
+      },
+      {
+        "date": "2026-08-01",
+        "label": "01/08",
+        "rounds": 3766,
+        "big": 358,
+        "bigRatePct": 9.5,
+        "max": 1920.51,
+        "maxTimeUtc": "04:58:44"
+      },
+      {
+        "date": "2026-08-02",
+        "label": "02/08",
+        "rounds": 3859,
+        "big": 373,
+        "bigRatePct": 9.7,
+        "max": 1007.76,
+        "maxTimeUtc": "09:34:11"
+      },
+      {
+        "date": "2026-08-03",
+        "label": "03/08",
+        "rounds": 3760,
+        "big": 363,
+        "bigRatePct": 9.7,
+        "max": 1449.14,
+        "maxTimeUtc": "12:46:55"
+      },
+      {
+        "date": "2026-08-04",
+        "label": "04/08",
+        "rounds": 3747,
+        "big": 375,
+        "bigRatePct": 10,
+        "max": 2942.02,
+        "maxTimeUtc": "02:47:18"
+      },
+      {
+        "date": "2026-08-05",
+        "label": "05/08",
+        "rounds": 3749,
+        "big": 381,
+        "bigRatePct": 10.2,
+        "max": 1883.26,
+        "maxTimeUtc": "05:57:11"
+      },
+      {
+        "date": "2026-08-06",
+        "label": "06/08",
+        "rounds": 3788,
+        "big": 363,
+        "bigRatePct": 9.6,
+        "max": 1154.36,
+        "maxTimeUtc": "02:41:13"
+      },
+      {
+        "date": "2026-08-07",
+        "label": "07/08",
+        "rounds": 3838,
+        "big": 362,
+        "bigRatePct": 9.4,
+        "max": 5000,
+        "maxTimeUtc": "11:14:18"
+      },
+      {
+        "date": "2026-08-08",
+        "label": "08/08",
+        "rounds": 3857,
+        "big": 327,
+        "bigRatePct": 8.5,
+        "max": 3602.49,
+        "maxTimeUtc": "07:34:17"
+      },
+      {
+        "date": "2026-08-09",
+        "label": "09/08",
+        "rounds": 3726,
+        "big": 387,
+        "bigRatePct": 10.4,
+        "max": 4730.85,
+        "maxTimeUtc": "02:02:25"
+      },
+      {
+        "date": "2026-08-10",
+        "label": "10/08",
+        "rounds": 3766,
+        "big": 362,
+        "bigRatePct": 9.6,
+        "max": 5000,
+        "maxTimeUtc": "20:25:10"
+      },
+      {
+        "date": "2026-08-11",
+        "label": "11/08",
+        "rounds": 3830,
+        "big": 357,
+        "bigRatePct": 9.3,
+        "max": 1129.99,
+        "maxTimeUtc": "06:37:00"
+      },
+      {
+        "date": "2026-08-12",
+        "label": "12/08",
+        "rounds": 3779,
+        "big": 351,
+        "bigRatePct": 9.3,
+        "max": 2011.64,
+        "maxTimeUtc": "06:40:00"
+      },
+      {
+        "date": "2026-08-13",
+        "label": "13/08",
+        "rounds": 3766,
+        "big": 343,
+        "bigRatePct": 9.1,
+        "max": 5000,
+        "maxTimeUtc": "00:27:02"
+      },
+      {
+        "date": "2026-08-14",
+        "label": "14/08",
+        "rounds": 3861,
+        "big": 353,
+        "bigRatePct": 9.1,
+        "max": 775.69,
+        "maxTimeUtc": "01:34:34"
+      },
+      {
+        "date": "2026-08-15",
+        "label": "15/08",
+        "rounds": 3791,
+        "big": 365,
+        "bigRatePct": 9.6,
+        "max": 2830.26,
+        "maxTimeUtc": "19:46:30"
+      },
+      {
+        "date": "2026-08-16",
+        "label": "16/08",
+        "rounds": 3822,
+        "big": 343,
+        "bigRatePct": 9,
+        "max": 5000,
+        "maxTimeUtc": "12:19:54"
+      },
+      {
+        "date": "2026-08-17",
+        "label": "17/08",
+        "rounds": 3775,
+        "big": 363,
+        "bigRatePct": 9.6,
+        "max": 5000,
+        "maxTimeUtc": "15:28:21"
+      },
+      {
+        "date": "2026-08-18",
+        "label": "18/08",
+        "rounds": 3749,
+        "big": 388,
+        "bigRatePct": 10.3,
+        "max": 2227.17,
+        "maxTimeUtc": "04:54:23"
+      },
+      {
+        "date": "2026-08-19",
+        "label": "19/08",
+        "rounds": 3729,
+        "big": 385,
+        "bigRatePct": 10.3,
+        "max": 2853.84,
+        "maxTimeUtc": "17:05:42"
+      },
+      {
+        "date": "2026-08-20",
+        "label": "20/08",
+        "rounds": 3714,
+        "big": 403,
+        "bigRatePct": 10.9,
+        "max": 2750.37,
+        "maxTimeUtc": "08:59:13"
+      },
+      {
+        "date": "2026-08-21",
+        "label": "21/08",
+        "rounds": 3788,
+        "big": 355,
+        "bigRatePct": 9.4,
+        "max": 5000,
+        "maxTimeUtc": "09:55:27"
+      },
+      {
+        "date": "2026-08-22",
+        "label": "22/08",
+        "rounds": 3805,
+        "big": 355,
+        "bigRatePct": 9.3,
+        "max": 5000,
+        "maxTimeUtc": "13:49:11"
+      },
+      {
+        "date": "2026-08-23",
+        "label": "23/08",
+        "rounds": 3788,
+        "big": 356,
+        "bigRatePct": 9.4,
+        "max": 5000,
+        "maxTimeUtc": "21:37:43"
+      },
+      {
+        "date": "2026-08-24",
+        "label": "24/08",
+        "rounds": 3808,
+        "big": 354,
+        "bigRatePct": 9.3,
+        "max": 5000,
+        "maxTimeUtc": "17:11:19"
+      },
+      {
+        "date": "2026-08-25",
+        "label": "25/08",
+        "rounds": 3810,
+        "big": 378,
+        "bigRatePct": 9.9,
+        "max": 2191.98,
+        "maxTimeUtc": "16:33:23"
+      },
+      {
+        "date": "2026-08-26",
+        "label": "26/08",
+        "rounds": 3808,
+        "big": 344,
+        "bigRatePct": 9,
+        "max": 2526.09,
+        "maxTimeUtc": "22:39:37"
+      },
+      {
+        "date": "2026-08-27",
+        "label": "27/08",
+        "rounds": 3806,
+        "big": 372,
+        "bigRatePct": 9.8,
+        "max": 1208.99,
+        "maxTimeUtc": "17:22:38"
+      },
+      {
+        "date": "2026-08-28",
+        "label": "28/08",
+        "rounds": 3777,
+        "big": 371,
+        "bigRatePct": 9.8,
+        "max": 5000,
+        "maxTimeUtc": "20:18:47"
+      },
+      {
+        "date": "2026-08-29",
+        "label": "29/08",
+        "rounds": 3739,
+        "big": 357,
+        "bigRatePct": 9.5,
+        "max": 5000,
+        "maxTimeUtc": "02:32:02"
+      },
+      {
+        "date": "2026-08-30",
+        "label": "30/08",
+        "rounds": 3776,
+        "big": 372,
+        "bigRatePct": 9.9,
+        "max": 1902.48,
+        "maxTimeUtc": "23:56:37"
+      },
+      {
+        "date": "2026-08-31",
+        "label": "31/08",
+        "rounds": 3766,
+        "big": 357,
+        "bigRatePct": 9.5,
+        "max": 5000,
+        "maxTimeUtc": "13:32:56"
+      },
+      {
+        "date": "2026-09-01",
+        "label": "01/09",
+        "rounds": 3783,
+        "big": 385,
+        "bigRatePct": 10.2,
+        "max": 1325.02,
+        "maxTimeUtc": "06:33:45"
+      },
+      {
+        "date": "2026-09-02",
+        "label": "02/09",
+        "rounds": 3754,
+        "big": 367,
+        "bigRatePct": 9.8,
+        "max": 5000,
+        "maxTimeUtc": "10:43:28"
+      },
+      {
+        "date": "2026-09-03",
+        "label": "03/09",
+        "rounds": 3759,
+        "big": 397,
+        "bigRatePct": 10.6,
+        "max": 5000,
+        "maxTimeUtc": "12:12:59"
+      },
+      {
+        "date": "2026-09-04",
+        "label": "04/09",
+        "rounds": 3767,
+        "big": 370,
+        "bigRatePct": 9.8,
+        "max": 5000,
+        "maxTimeUtc": "15:04:04"
+      },
+      {
+        "date": "2026-09-05",
+        "label": "05/09",
+        "rounds": 3779,
+        "big": 392,
+        "bigRatePct": 10.4,
+        "max": 1926.08,
+        "maxTimeUtc": "03:22:52"
+      },
+      {
+        "date": "2026-09-06",
+        "label": "06/09",
+        "rounds": 3809,
+        "big": 359,
+        "bigRatePct": 9.4,
+        "max": 1073.77,
+        "maxTimeUtc": "14:27:19"
+      },
+      {
+        "date": "2026-09-07",
+        "label": "07/09",
+        "rounds": 3807,
+        "big": 350,
+        "bigRatePct": 9.2,
+        "max": 3302.63,
+        "maxTimeUtc": "01:49:03"
+      },
+      {
+        "date": "2026-09-08",
+        "label": "08/09",
+        "rounds": 3799,
+        "big": 346,
+        "bigRatePct": 9.1,
+        "max": 3896.58,
+        "maxTimeUtc": "21:06:33"
+      },
+      {
+        "date": "2026-09-09",
+        "label": "09/09",
+        "rounds": 3885,
+        "big": 364,
+        "bigRatePct": 9.4,
+        "max": 5000,
+        "maxTimeUtc": "05:03:05"
+      },
+      {
+        "date": "2026-09-10",
+        "label": "10/09",
+        "rounds": 3751,
+        "big": 376,
+        "bigRatePct": 10,
+        "max": 4360.34,
+        "maxTimeUtc": "00:53:40"
+      },
+      {
+        "date": "2026-09-11",
+        "label": "11/09",
+        "rounds": 3766,
+        "big": 370,
+        "bigRatePct": 9.8,
+        "max": 3261.43,
+        "maxTimeUtc": "09:19:21"
+      },
+      {
+        "date": "2026-09-12",
+        "label": "12/09",
+        "rounds": 3714,
+        "big": 376,
+        "bigRatePct": 10.1,
+        "max": 2648.6,
+        "maxTimeUtc": "08:46:11"
+      },
+      {
+        "date": "2026-09-13",
+        "label": "13/09",
+        "rounds": 3683,
+        "big": 375,
+        "bigRatePct": 10.2,
+        "max": 5000,
+        "maxTimeUtc": "07:53:26"
+      },
+      {
+        "date": "2026-09-14",
+        "label": "14/09",
+        "rounds": 3727,
+        "big": 388,
+        "bigRatePct": 10.4,
+        "max": 5000,
+        "maxTimeUtc": "06:29:10"
+      },
+      {
+        "date": "2026-09-15",
+        "label": "15/09",
+        "rounds": 3833,
+        "big": 347,
+        "bigRatePct": 9.1,
+        "max": 4539.24,
+        "maxTimeUtc": "01:08:10"
+      },
+      {
+        "date": "2026-09-16",
+        "label": "16/09",
+        "rounds": 3770,
+        "big": 355,
+        "bigRatePct": 9.4,
+        "max": 5000,
+        "maxTimeUtc": "06:41:15"
+      },
+      {
+        "date": "2026-09-17",
+        "label": "17/09",
+        "rounds": 3735,
+        "big": 375,
+        "bigRatePct": 10,
+        "max": 1614.65,
+        "maxTimeUtc": "18:22:22"
+      },
+      {
+        "date": "2026-09-18",
+        "label": "18/09",
+        "rounds": 3777,
+        "big": 364,
+        "bigRatePct": 9.6,
+        "max": 5000,
+        "maxTimeUtc": "05:32:23"
+      },
+      {
+        "date": "2026-09-19",
+        "label": "19/09",
+        "rounds": 3747,
+        "big": 364,
+        "bigRatePct": 9.7,
+        "max": 5000,
+        "maxTimeUtc": "10:32:35"
+      },
+      {
+        "date": "2026-09-20",
+        "label": "20/09",
+        "rounds": 3736,
+        "big": 391,
+        "bigRatePct": 10.5,
+        "max": 3024.49,
+        "maxTimeUtc": "13:52:40"
+      },
+      {
+        "date": "2026-09-21",
+        "label": "21/09",
+        "rounds": 3770,
+        "big": 355,
+        "bigRatePct": 9.4,
+        "max": 3481.34,
+        "maxTimeUtc": "14:44:00"
+      },
+      {
+        "date": "2026-09-22",
+        "label": "22/09",
+        "rounds": 3752,
+        "big": 390,
+        "bigRatePct": 10.4,
+        "max": 2329.43,
+        "maxTimeUtc": "01:02:27"
+      },
+      {
+        "date": "2026-09-23",
+        "label": "23/09",
+        "rounds": 3754,
+        "big": 398,
+        "bigRatePct": 10.6,
+        "max": 3167.36,
+        "maxTimeUtc": "22:57:08"
+      },
+      {
+        "date": "2026-09-24",
+        "label": "24/09",
+        "rounds": 3761,
+        "big": 375,
+        "bigRatePct": 10,
+        "max": 5000,
+        "maxTimeUtc": "11:33:35"
+      },
+      {
+        "date": "2026-09-25",
+        "label": "25/09",
+        "rounds": 3752,
+        "big": 360,
+        "bigRatePct": 9.6,
+        "max": 5000,
+        "maxTimeUtc": "04:48:40"
+      },
+      {
+        "date": "2026-09-26",
+        "label": "26/09",
+        "rounds": 3712,
+        "big": 376,
+        "bigRatePct": 10.1,
+        "max": 5000,
+        "maxTimeUtc": "08:53:33"
+      },
+      {
+        "date": "2026-09-27",
+        "label": "27/09",
+        "rounds": 3768,
+        "big": 375,
+        "bigRatePct": 10,
+        "max": 5000,
+        "maxTimeUtc": "01:37:30"
+      },
+      {
+        "date": "2026-09-28",
+        "label": "28/09",
+        "rounds": 3772,
+        "big": 364,
+        "bigRatePct": 9.7,
+        "max": 2440.69,
+        "maxTimeUtc": "04:51:57"
+      },
+      {
+        "date": "2026-09-29",
+        "label": "29/09",
+        "rounds": 3817,
+        "big": 347,
+        "bigRatePct": 9.1,
+        "max": 5000,
+        "maxTimeUtc": "14:41:31"
+      },
+      {
+        "date": "2026-09-30",
+        "label": "30/09",
+        "rounds": 3841,
+        "big": 343,
+        "bigRatePct": 8.9,
+        "max": 1709.09,
+        "maxTimeUtc": "10:07:49"
+      },
+      {
+        "date": "2026-10-01",
+        "label": "01/10",
+        "rounds": 3776,
+        "big": 360,
+        "bigRatePct": 9.5,
+        "max": 2303.98,
+        "maxTimeUtc": "06:16:22"
+      },
+      {
+        "date": "2026-10-02",
+        "label": "02/10",
+        "rounds": 3848,
+        "big": 328,
+        "bigRatePct": 8.5,
+        "max": 2518.76,
+        "maxTimeUtc": "18:20:19"
+      },
+      {
+        "date": "2026-10-03",
+        "label": "03/10",
+        "rounds": 3793,
+        "big": 382,
+        "bigRatePct": 10.1,
+        "max": 5000,
+        "maxTimeUtc": "05:13:54"
+      },
+      {
+        "date": "2026-10-04",
+        "label": "04/10",
+        "rounds": 3778,
+        "big": 395,
+        "bigRatePct": 10.5,
+        "max": 5000,
+        "maxTimeUtc": "08:49:34"
+      },
+      {
+        "date": "2026-10-05",
+        "label": "05/10",
+        "rounds": 3750,
+        "big": 373,
+        "bigRatePct": 9.9,
+        "max": 1057.21,
+        "maxTimeUtc": "04:56:32"
+      },
+      {
+        "date": "2026-10-06",
+        "label": "06/10",
+        "rounds": 3742,
+        "big": 374,
+        "bigRatePct": 10,
+        "max": 4001.41,
+        "maxTimeUtc": "08:12:20"
+      },
+      {
+        "date": "2026-10-07",
+        "label": "07/10",
+        "rounds": 3803,
+        "big": 351,
+        "bigRatePct": 9.2,
+        "max": 4462.36,
+        "maxTimeUtc": "09:32:52"
+      },
+      {
+        "date": "2026-10-08",
+        "label": "08/10",
+        "rounds": 3877,
+        "big": 350,
+        "bigRatePct": 9,
+        "max": 5000,
+        "maxTimeUtc": "10:25:39"
+      },
+      {
+        "date": "2026-10-09",
+        "label": "09/10",
+        "rounds": 3793,
+        "big": 372,
+        "bigRatePct": 9.8,
+        "max": 908.37,
+        "maxTimeUtc": "16:52:35"
+      },
+      {
+        "date": "2026-10-10",
+        "label": "10/10",
+        "rounds": 3794,
+        "big": 356,
+        "bigRatePct": 9.4,
+        "max": 1279.38,
+        "maxTimeUtc": "18:54:26"
+      },
+      {
+        "date": "2026-10-11",
+        "label": "11/10",
+        "rounds": 3785,
+        "big": 357,
+        "bigRatePct": 9.4,
+        "max": 5000,
+        "maxTimeUtc": "08:16:15"
+      },
+      {
+        "date": "2026-10-12",
+        "label": "12/10",
+        "rounds": 3800,
+        "big": 353,
+        "bigRatePct": 9.3,
+        "max": 3683.16,
+        "maxTimeUtc": "22:25:16"
+      },
+      {
+        "date": "2026-10-13",
+        "label": "13/10",
+        "rounds": 3758,
+        "big": 353,
+        "bigRatePct": 9.4,
+        "max": 1992.88,
+        "maxTimeUtc": "21:39:02"
+      },
+      {
+        "date": "2026-10-14",
+        "label": "14/10",
+        "rounds": 3828,
+        "big": 364,
+        "bigRatePct": 9.5,
+        "max": 812.59,
+        "maxTimeUtc": "23:23:45"
+      },
+      {
+        "date": "2026-10-15",
+        "label": "15/10",
+        "rounds": 3778,
+        "big": 362,
+        "bigRatePct": 9.6,
+        "max": 4707.04,
+        "maxTimeUtc": "21:23:36"
+      },
+      {
+        "date": "2026-10-16",
+        "label": "16/10",
+        "rounds": 3751,
+        "big": 363,
+        "bigRatePct": 9.7,
+        "max": 5000,
+        "maxTimeUtc": "02:39:37"
+      },
+      {
+        "date": "2026-10-17",
+        "label": "17/10",
+        "rounds": 3788,
+        "big": 361,
+        "bigRatePct": 9.5,
+        "max": 999.27,
+        "maxTimeUtc": "04:51:01"
+      },
+      {
+        "date": "2026-10-18",
+        "label": "18/10",
+        "rounds": 3725,
+        "big": 378,
+        "bigRatePct": 10.1,
+        "max": 3361.86,
+        "maxTimeUtc": "17:31:32"
+      },
+      {
+        "date": "2026-10-19",
+        "label": "19/10",
+        "rounds": 3803,
+        "big": 351,
+        "bigRatePct": 9.2,
+        "max": 5000,
+        "maxTimeUtc": "22:29:16"
+      },
+      {
+        "date": "2026-10-20",
+        "label": "20/10",
+        "rounds": 3787,
+        "big": 351,
+        "bigRatePct": 9.3,
+        "max": 2287.12,
+        "maxTimeUtc": "03:11:15"
+      },
+      {
+        "date": "2026-10-21",
+        "label": "21/10",
+        "rounds": 3800,
+        "big": 367,
+        "bigRatePct": 9.7,
+        "max": 1330.18,
+        "maxTimeUtc": "18:53:07"
+      },
+      {
+        "date": "2026-10-22",
+        "label": "22/10",
+        "rounds": 3785,
+        "big": 357,
+        "bigRatePct": 9.4,
+        "max": 2272.46,
+        "maxTimeUtc": "19:05:32"
+      },
+      {
+        "date": "2026-10-23",
+        "label": "23/10",
+        "rounds": 3739,
+        "big": 357,
+        "bigRatePct": 9.5,
+        "max": 5000,
+        "maxTimeUtc": "18:19:53"
+      },
+      {
+        "date": "2026-10-24",
+        "label": "24/10",
+        "rounds": 3758,
+        "big": 359,
+        "bigRatePct": 9.6,
+        "max": 5000,
+        "maxTimeUtc": "02:14:01"
+      },
+      {
+        "date": "2026-10-25",
+        "label": "25/10",
+        "rounds": 3719,
+        "big": 373,
+        "bigRatePct": 10,
+        "max": 5000,
+        "maxTimeUtc": "10:04:56"
+      },
+      {
+        "date": "2026-10-26",
+        "label": "26/10",
+        "rounds": 3780,
+        "big": 358,
+        "bigRatePct": 9.5,
+        "max": 5000,
+        "maxTimeUtc": "22:34:13"
+      },
+      {
+        "date": "2026-10-27",
+        "label": "27/10",
+        "rounds": 3796,
+        "big": 357,
+        "bigRatePct": 9.4,
+        "max": 5000,
+        "maxTimeUtc": "22:39:01"
+      },
+      {
+        "date": "2026-10-28",
+        "label": "28/10",
+        "rounds": 3703,
+        "big": 358,
+        "bigRatePct": 9.7,
+        "max": 5000,
+        "maxTimeUtc": "02:00:21"
+      },
+      {
+        "date": "2026-10-29",
+        "label": "29/10",
+        "rounds": 3687,
+        "big": 362,
+        "bigRatePct": 9.8,
+        "max": 1458.65,
+        "maxTimeUtc": "23:14:00"
+      },
+      {
+        "date": "2026-10-30",
+        "label": "30/10",
+        "rounds": 3756,
+        "big": 380,
+        "bigRatePct": 10.1,
+        "max": 3235.1,
+        "maxTimeUtc": "12:47:01"
+      },
+      {
+        "date": "2026-10-31",
+        "label": "31/10",
+        "rounds": 3823,
+        "big": 351,
+        "bigRatePct": 9.2,
+        "max": 5000,
+        "maxTimeUtc": "05:28:08"
+      },
+      {
+        "date": "2026-11-01",
+        "label": "01/11",
+        "rounds": 3790,
+        "big": 368,
+        "bigRatePct": 9.7,
+        "max": 5000,
+        "maxTimeUtc": "00:47:56"
+      },
+      {
+        "date": "2026-11-02",
+        "label": "02/11",
+        "rounds": 3792,
+        "big": 350,
+        "bigRatePct": 9.2,
+        "max": 5000,
+        "maxTimeUtc": "07:04:46"
+      },
+      {
+        "date": "2026-11-03",
+        "label": "03/11",
+        "rounds": 3723,
+        "big": 384,
+        "bigRatePct": 10.3,
+        "max": 5000,
+        "maxTimeUtc": "13:29:29"
+      },
+      {
+        "date": "2026-11-04",
+        "label": "04/11",
+        "rounds": 3748,
+        "big": 373,
+        "bigRatePct": 10,
+        "max": 5000,
+        "maxTimeUtc": "05:16:34"
+      },
+      {
+        "date": "2026-11-05",
+        "label": "05/11",
+        "rounds": 3776,
+        "big": 346,
+        "bigRatePct": 9.2,
+        "max": 5000,
+        "maxTimeUtc": "05:14:56"
+      },
+      {
+        "date": "2026-11-06",
+        "label": "06/11",
+        "rounds": 3887,
+        "big": 326,
+        "bigRatePct": 8.4,
+        "max": 5000,
+        "maxTimeUtc": "02:30:03"
+      },
+      {
+        "date": "2026-11-07",
+        "label": "07/11",
+        "rounds": 3825,
+        "big": 367,
+        "bigRatePct": 9.6,
+        "max": 869.9,
+        "maxTimeUtc": "15:02:39"
+      },
+      {
+        "date": "2026-11-08",
+        "label": "08/11",
+        "rounds": 3762,
+        "big": 367,
+        "bigRatePct": 9.8,
+        "max": 5000,
+        "maxTimeUtc": "13:16:16"
+      },
+      {
+        "date": "2026-11-09",
+        "label": "09/11",
+        "rounds": 3763,
+        "big": 385,
+        "bigRatePct": 10.2,
+        "max": 5000,
+        "maxTimeUtc": "04:30:28"
+      },
+      {
+        "date": "2026-11-10",
+        "label": "10/11",
+        "rounds": 3751,
+        "big": 341,
+        "bigRatePct": 9.1,
+        "max": 5000,
+        "maxTimeUtc": "17:13:26"
+      },
+      {
+        "date": "2026-11-11",
+        "label": "11/11",
+        "rounds": 3801,
+        "big": 375,
+        "bigRatePct": 9.9,
+        "max": 5000,
+        "maxTimeUtc": "23:02:36"
+      },
+      {
+        "date": "2026-11-12",
+        "label": "12/11",
+        "rounds": 3859,
+        "big": 352,
+        "bigRatePct": 9.1,
+        "max": 2360.05,
+        "maxTimeUtc": "07:00:16"
+      },
+      {
+        "date": "2026-11-13",
+        "label": "13/11",
+        "rounds": 3789,
+        "big": 366,
+        "bigRatePct": 9.7,
+        "max": 1003.49,
+        "maxTimeUtc": "03:58:58"
+      },
+      {
+        "date": "2026-11-14",
+        "label": "14/11",
+        "rounds": 3728,
+        "big": 370,
+        "bigRatePct": 9.9,
+        "max": 3071.22,
+        "maxTimeUtc": "07:00:24"
+      },
+      {
+        "date": "2026-11-15",
+        "label": "15/11",
+        "rounds": 3731,
+        "big": 387,
+        "bigRatePct": 10.4,
+        "max": 5000,
+        "maxTimeUtc": "05:15:32"
+      },
+      {
+        "date": "2026-11-16",
+        "label": "16/11",
+        "rounds": 3821,
+        "big": 330,
+        "bigRatePct": 8.6,
+        "max": 4997.5,
+        "maxTimeUtc": "20:12:08"
+      },
+      {
+        "date": "2026-11-17",
+        "label": "17/11",
+        "rounds": 3771,
+        "big": 382,
+        "bigRatePct": 10.1,
+        "max": 1750.72,
+        "maxTimeUtc": "07:02:39"
+      },
+      {
+        "date": "2026-11-18",
+        "label": "18/11",
+        "rounds": 3771,
+        "big": 381,
+        "bigRatePct": 10.1,
+        "max": 5000,
+        "maxTimeUtc": "21:52:08"
+      },
+      {
+        "date": "2026-11-19",
+        "label": "19/11",
+        "rounds": 3799,
+        "big": 385,
+        "bigRatePct": 10.1,
+        "max": 5000,
+        "maxTimeUtc": "13:24:55"
+      },
+      {
+        "date": "2026-11-20",
+        "label": "20/11",
+        "rounds": 3775,
+        "big": 365,
+        "bigRatePct": 9.7,
+        "max": 2853,
+        "maxTimeUtc": "17:21:00"
+      },
+      {
+        "date": "2026-11-21",
+        "label": "21/11",
+        "rounds": 3801,
+        "big": 362,
+        "bigRatePct": 9.5,
+        "max": 5000,
+        "maxTimeUtc": "19:54:26"
+      },
+      {
+        "date": "2026-11-22",
+        "label": "22/11",
+        "rounds": 3825,
+        "big": 350,
+        "bigRatePct": 9.2,
+        "max": 5000,
+        "maxTimeUtc": "02:00:50"
+      },
+      {
+        "date": "2026-11-23",
+        "label": "23/11",
+        "rounds": 3744,
+        "big": 360,
+        "bigRatePct": 9.6,
+        "max": 5000,
+        "maxTimeUtc": "21:59:59"
+      },
+      {
+        "date": "2026-11-24",
+        "label": "24/11",
+        "rounds": 3784,
+        "big": 374,
+        "bigRatePct": 9.9,
+        "max": 5000,
+        "maxTimeUtc": "06:13:26"
+      },
+      {
+        "date": "2026-11-25",
+        "label": "25/11",
+        "rounds": 3709,
+        "big": 372,
+        "bigRatePct": 10,
+        "max": 5000,
+        "maxTimeUtc": "13:18:33"
+      },
+      {
+        "date": "2026-11-26",
+        "label": "26/11",
+        "rounds": 3816,
+        "big": 351,
+        "bigRatePct": 9.2,
+        "max": 3191.94,
+        "maxTimeUtc": "10:51:02"
+      },
+      {
+        "date": "2026-11-27",
+        "label": "27/11",
+        "rounds": 3813,
+        "big": 354,
+        "bigRatePct": 9.3,
+        "max": 3523.39,
+        "maxTimeUtc": "06:23:20"
+      },
+      {
+        "date": "2026-11-28",
+        "label": "28/11",
+        "rounds": 3798,
+        "big": 340,
+        "bigRatePct": 9,
+        "max": 5000,
+        "maxTimeUtc": "22:37:17"
+      },
+      {
+        "date": "2026-11-29",
+        "label": "29/11",
+        "rounds": 3742,
+        "big": 370,
+        "bigRatePct": 9.9,
+        "max": 3092.08,
+        "maxTimeUtc": "22:37:07"
+      },
+      {
+        "date": "2026-11-30",
+        "label": "30/11",
+        "rounds": 3750,
+        "big": 383,
+        "bigRatePct": 10.2,
+        "max": 4075.47,
+        "maxTimeUtc": "01:21:34"
+      },
+      {
+        "date": "2026-12-01",
+        "label": "01/12",
+        "rounds": 3835,
+        "big": 350,
+        "bigRatePct": 9.1,
+        "max": 5000,
+        "maxTimeUtc": "11:08:02"
+      },
+      {
+        "date": "2026-12-02",
+        "label": "02/12",
+        "rounds": 3771,
+        "big": 364,
+        "bigRatePct": 9.7,
+        "max": 5000,
+        "maxTimeUtc": "17:39:16"
+      },
+      {
+        "date": "2026-12-03",
+        "label": "03/12",
+        "rounds": 3791,
+        "big": 349,
+        "bigRatePct": 9.2,
+        "max": 1756.77,
+        "maxTimeUtc": "14:35:09"
+      },
+      {
+        "date": "2026-12-04",
+        "label": "04/12",
+        "rounds": 3752,
+        "big": 379,
+        "bigRatePct": 10.1,
+        "max": 5000,
+        "maxTimeUtc": "19:35:18"
+      },
+      {
+        "date": "2026-12-05",
+        "label": "05/12",
+        "rounds": 3709,
+        "big": 375,
+        "bigRatePct": 10.1,
+        "max": 5000,
+        "maxTimeUtc": "12:20:16"
+      },
+      {
+        "date": "2026-12-06",
+        "label": "06/12",
+        "rounds": 3801,
+        "big": 337,
+        "bigRatePct": 8.9,
+        "max": 5000,
+        "maxTimeUtc": "06:43:59"
+      },
+      {
+        "date": "2026-12-07",
+        "label": "07/12",
+        "rounds": 3721,
+        "big": 387,
+        "bigRatePct": 10.4,
+        "max": 1534.27,
+        "maxTimeUtc": "17:21:20"
+      },
+      {
+        "date": "2026-12-08",
+        "label": "08/12",
+        "rounds": 3828,
+        "big": 367,
+        "bigRatePct": 9.6,
+        "max": 5000,
+        "maxTimeUtc": "03:51:08"
+      },
+      {
+        "date": "2026-12-09",
+        "label": "09/12",
+        "rounds": 3797,
+        "big": 383,
+        "bigRatePct": 10.1,
+        "max": 1705.26,
+        "maxTimeUtc": "17:13:08"
+      },
+      {
+        "date": "2026-12-10",
+        "label": "10/12",
+        "rounds": 3746,
+        "big": 377,
+        "bigRatePct": 10.1,
+        "max": 5000,
+        "maxTimeUtc": "08:48:54"
+      },
+      {
+        "date": "2026-12-11",
+        "label": "11/12",
+        "rounds": 3800,
+        "big": 350,
+        "bigRatePct": 9.2,
+        "max": 2819.38,
+        "maxTimeUtc": "02:47:07"
+      },
+      {
+        "date": "2026-12-12",
+        "label": "12/12",
+        "rounds": 3826,
+        "big": 343,
+        "bigRatePct": 9,
+        "max": 3669.12,
+        "maxTimeUtc": "18:05:33"
+      },
+      {
+        "date": "2026-12-13",
+        "label": "13/12",
+        "rounds": 3744,
+        "big": 366,
+        "bigRatePct": 9.8,
+        "max": 1927.26,
+        "maxTimeUtc": "00:04:19"
+      },
+      {
+        "date": "2026-12-14",
+        "label": "14/12",
+        "rounds": 3839,
+        "big": 345,
+        "bigRatePct": 9,
+        "max": 2942.54,
+        "maxTimeUtc": "08:55:41"
+      },
+      {
+        "date": "2026-12-15",
+        "label": "15/12",
+        "rounds": 3838,
+        "big": 346,
+        "bigRatePct": 9,
+        "max": 5000,
+        "maxTimeUtc": "00:30:43"
+      },
+      {
+        "date": "2026-12-16",
+        "label": "16/12",
+        "rounds": 3821,
+        "big": 359,
+        "bigRatePct": 9.4,
+        "max": 746.58,
+        "maxTimeUtc": "19:10:51"
+      },
+      {
+        "date": "2026-12-17",
+        "label": "17/12",
+        "rounds": 3675,
+        "big": 403,
+        "bigRatePct": 11,
+        "max": 5000,
+        "maxTimeUtc": "06:29:50"
+      },
+      {
+        "date": "2026-12-18",
+        "label": "18/12",
+        "rounds": 3740,
+        "big": 382,
+        "bigRatePct": 10.2,
+        "max": 2378.93,
+        "maxTimeUtc": "02:15:34"
+      },
+      {
+        "date": "2026-12-19",
+        "label": "19/12",
+        "rounds": 3740,
+        "big": 360,
+        "bigRatePct": 9.6,
+        "max": 2933.46,
+        "maxTimeUtc": "07:39:12"
+      },
+      {
+        "date": "2026-12-20",
+        "label": "20/12",
+        "rounds": 3724,
+        "big": 359,
+        "bigRatePct": 9.6,
+        "max": 5000,
+        "maxTimeUtc": "10:50:50"
+      },
+      {
+        "date": "2026-12-21",
+        "label": "21/12",
+        "rounds": 3817,
+        "big": 343,
+        "bigRatePct": 9,
+        "max": 5000,
+        "maxTimeUtc": "04:35:58"
+      },
+      {
+        "date": "2026-12-22",
+        "label": "22/12",
+        "rounds": 3767,
+        "big": 363,
+        "bigRatePct": 9.6,
+        "max": 5000,
+        "maxTimeUtc": "05:18:05"
+      },
+      {
+        "date": "2026-12-23",
+        "label": "23/12",
+        "rounds": 3800,
+        "big": 372,
+        "bigRatePct": 9.8,
+        "max": 5000,
+        "maxTimeUtc": "19:08:04"
+      },
+      {
+        "date": "2026-12-24",
+        "label": "24/12",
+        "rounds": 3839,
+        "big": 347,
+        "bigRatePct": 9,
+        "max": 5000,
+        "maxTimeUtc": "11:36:12"
+      }
+    ]
+  },
+  "lastSuccessfulSyncAt": "2026-12-25T12:26:33.565Z",
+  "httpStatus": 200,
+  "latencyMs": 90
+}

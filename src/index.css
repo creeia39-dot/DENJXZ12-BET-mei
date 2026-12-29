@@ -1,0 +1,801 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+:root {
+  --dz-font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --dz-weight-regular: 400;
+  --dz-weight-medium: 500;
+  --dz-weight-semibold: 600;
+  --dz-weight-bold: 700;
+  --dz-weight-extrabold: 800;
+
+  /* Palette typographique officielle */
+  --dz-blue-royal: #0756c9;
+  --dz-dark-section: #172033;
+  --dz-dark-ink: #171c2b;
+  --dz-gray-secondary: #555d6d;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--dz-font-family);
+    font-weight: var(--dz-weight-regular);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: var(--dz-font-family);
+  }
+}
+
+/* =========================================================
+   HIÉRARCHIE TYPOGRAPHIQUE OFFICIELLE — DENJXZ12 BET
+   9 niveaux stricts · Inter · Référence Image 1
+   Partagé entre Football réel, FIFA, SEGA, IA, Coupons, Résultats
+   ========================================================= */
+@layer components {
+  .dz-category-shell {
+    font-family: var(--dz-font-family);
+    font-weight: var(--dz-weight-regular);
+    line-height: 1.5;
+  }
+
+  /* NIVEAU 1 — TITRES PRINCIPAUX : 28 à 34 px · ExtraBold (800) · Bleu royal #0756C9 */
+  .dz-page-title {
+    font-family: var(--dz-font-family);
+    font-size: clamp(1.75rem, 1.5rem + 1vw, 2.125rem);
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+    font-weight: var(--dz-weight-extrabold);
+  }
+
+  :where(html:not(.dark)) .dz-page-title {
+    color: var(--dz-blue-royal);
+  }
+
+  /* NIVEAU 2 — TITRES DE SECTIONS : 22 à 26 px · Bold (700) · Bleu royal ou noir foncé #172033 */
+  .dz-section-title {
+    font-family: var(--dz-font-family);
+    font-size: clamp(1.375rem, 1.25rem + 0.5vw, 1.625rem);
+    line-height: 1.24;
+    letter-spacing: -0.018em;
+    font-weight: var(--dz-weight-bold);
+  }
+
+  :where(html:not(.dark)) .dz-section-title {
+    color: var(--dz-blue-royal);
+  }
+
+  :where(html:not(.dark)) .dz-section-title-dark {
+    color: var(--dz-dark-section);
+  }
+
+  /* Titre de sous-carte : 18 à 21 px · Bold (700) */
+  .dz-card-title {
+    font-family: var(--dz-font-family);
+    font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
+    line-height: 1.28;
+    letter-spacing: -0.012em;
+    font-weight: var(--dz-weight-bold);
+  }
+
+  :where(html:not(.dark)) .dz-card-title {
+    color: var(--dz-dark-section);
+  }
+
+  /* NIVEAU 3 — SCORES ET PRONOSTICS : 48 à 64 px · ExtraBold (800) · Bleu royal #0756C9 */
+  .dz-score-lg {
+    font-family: var(--dz-font-family);
+    font-size: clamp(3rem, 2.5rem + 2vw, 4rem);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    font-weight: var(--dz-weight-extrabold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(html:not(.dark)) .dz-score-lg {
+    color: var(--dz-blue-royal);
+  }
+
+  /* Variante compacte des scores dans les cartes de liste (sans casser la grille 1fr_auto_1fr) */
+  .dz-score {
+    font-family: var(--dz-font-family);
+    font-size: clamp(1.5rem, 1.35rem + 0.6vw, 1.875rem);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    font-weight: var(--dz-weight-extrabold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(html:not(.dark)) .dz-score {
+    color: var(--dz-blue-royal);
+  }
+
+  .dz-score-vs {
+    font-family: var(--dz-font-family);
+    font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    font-weight: var(--dz-weight-extrabold);
+  }
+
+  :where(html:not(.dark)) .dz-score-vs {
+    color: var(--dz-blue-royal);
+  }
+
+  /* NIVEAU 4 — NOMS DES ÉQUIPES : 22 à 26 px · Bold (700) · Noir foncé #171C2B */
+  .dz-team-name-lg {
+    font-family: var(--dz-font-family);
+    font-size: clamp(1.375rem, 1.22rem + 0.55vw, 1.625rem);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    font-weight: var(--dz-weight-bold);
+  }
+
+  :where(html:not(.dark)) .dz-team-name-lg {
+    color: var(--dz-dark-ink);
+  }
+
+  /* Variante adaptée aux lignes compactes des cartes match */
+  .dz-team-name {
+    font-family: var(--dz-font-family);
+    font-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
+    line-height: 1.24;
+    letter-spacing: -0.012em;
+    font-weight: var(--dz-weight-bold);
+  }
+
+  :where(html:not(.dark)) .dz-team-name {
+    color: var(--dz-dark-ink);
+  }
+
+  /* NIVEAU 5 — POURCENTAGES ET INDICATEURS : 34 à 42 px · ExtraBold (800) · Bleu royal #0756C9 */
+  .dz-percent {
+    font-family: var(--dz-font-family);
+    font-size: clamp(2.125rem, 1.85rem + 1vw, 2.625rem);
+    line-height: 1.08;
+    letter-spacing: -0.028em;
+    font-weight: var(--dz-weight-extrabold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(html:not(.dark)) .dz-percent {
+    color: var(--dz-blue-royal);
+  }
+
+  /* Indicateurs clés pronostic / cote : 24 à 32 px · ExtraBold (800) · Bleu royal #0756C9 */
+  .dz-kpi-value {
+    font-family: var(--dz-font-family);
+    font-size: clamp(1.5rem, 1.35rem + 0.65vw, 2rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    font-weight: var(--dz-weight-extrabold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(html:not(.dark)) .dz-kpi-value {
+    color: var(--dz-blue-royal);
+  }
+
+  /* NIVEAU 6 — VALEURS STATISTIQUES : 18 à 21 px · Bold (700) · Noir foncé #171C2B */
+  .dz-stat-value {
+    font-family: var(--dz-font-family);
+    font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    font-weight: var(--dz-weight-bold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(html:not(.dark)) .dz-stat-value {
+    color: var(--dz-dark-ink);
+  }
+
+  /* NIVEAU 7 — TEXTES EXPLICATIFS : 16 à 19 px · Regular (400) · Noir foncé #171C2B */
+  .dz-body {
+    font-family: var(--dz-font-family);
+    font-size: clamp(1rem, 0.96rem + 0.25vw, 1.1875rem);
+    line-height: 1.56;
+    letter-spacing: -0.002em;
+    font-weight: var(--dz-weight-regular);
+  }
+
+  :where(html:not(.dark)) .dz-body {
+    color: var(--dz-dark-ink);
+  }
+
+  /* NIVEAU 8 — INFORMATIONS SECONDAIRES : 14 à 16 px · Medium (500) · Gris foncé #555D6D */
+  .dz-meta,
+  .dz-stat-label {
+    font-family: var(--dz-font-family);
+    font-size: clamp(0.875rem, 0.85rem + 0.15vw, 1rem);
+    line-height: 1.42;
+    letter-spacing: 0;
+    font-weight: var(--dz-weight-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(html:not(.dark)) .dz-meta,
+  :where(html:not(.dark)) .dz-stat-label {
+    color: var(--dz-gray-secondary);
+  }
+
+  .dz-competition {
+    font-family: var(--dz-font-family);
+    font-size: 0.875rem;
+    line-height: 1.3;
+    letter-spacing: 0;
+    font-weight: var(--dz-weight-medium);
+  }
+
+  :where(html:not(.dark)) .dz-competition {
+    color: var(--dz-blue-royal);
+  }
+
+  /* En-tête compact des championnats / accordéons (FIFA, SEGA, etc.) */
+  .dz-league-title {
+    font-family: var(--dz-font-family);
+    font-size: clamp(0.9375rem, 0.9rem + 0.12vw, 1.03125rem);
+    line-height: 1.3;
+    letter-spacing: -0.006em;
+    font-weight: var(--dz-weight-semibold);
+  }
+
+  :where(html:not(.dark)) .dz-league-title {
+    color: var(--dz-dark-section);
+  }
+
+  /* NIVEAU 9 — NAVIGATION ET PETITS LIBELLÉS : 14 à 17 px · SemiBold (600) */
+  .dz-match-card {
+    border-radius: 1.25rem;
+    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  }
+
+  .dz-filter-btn {
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border-radius: 0.75rem;
+    font-family: var(--dz-font-family);
+    font-size: clamp(0.875rem, 0.85rem + 0.2vw, 1.0625rem);
+    line-height: 1.2;
+    letter-spacing: -0.004em;
+    font-weight: var(--dz-weight-semibold);
+    white-space: nowrap;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+  }
+
+  .dz-analyse-btn {
+    min-height: 48px;
+    padding: 0.65rem 1.25rem;
+    border-radius: 0.875rem;
+    font-family: var(--dz-font-family);
+    font-size: clamp(0.9375rem, 0.9rem + 0.2vw, 1.0625rem);
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    font-weight: var(--dz-weight-semibold);
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: transform 150ms ease, filter 180ms ease, background-color 180ms ease;
+  }
+
+  .dz-analyse-btn:active {
+    transform: scale(0.99);
+  }
+
+  .dz-secondary-btn {
+    min-height: 44px;
+    padding: 0.5rem 0.95rem;
+    border-radius: 0.75rem;
+    font-family: var(--dz-font-family);
+    font-size: clamp(0.875rem, 0.85rem + 0.15vw, 1rem);
+    line-height: 1.2;
+    letter-spacing: -0.004em;
+    font-weight: var(--dz-weight-semibold);
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  }
+
+  .dz-odd-cell {
+    border-radius: 0.75rem;
+    padding: 0.55rem 0.75rem;
+    font-family: var(--dz-font-family);
+    font-size: clamp(0.875rem, 0.85rem + 0.15vw, 1rem);
+    line-height: 1.25;
+    font-weight: var(--dz-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .dz-status-label {
+    font-family: var(--dz-font-family);
+    font-size: 0.875rem;
+    line-height: 1.2;
+    letter-spacing: 0.005em;
+    font-weight: var(--dz-weight-semibold);
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  /* Harmonisation interne globale : respecte les 9 niveaux sans écraser les graisses */
+  .dz-typography-scope {
+    font-family: var(--dz-font-family);
+    font-weight: var(--dz-weight-regular);
+    line-height: 1.5;
+  }
+
+  .dz-typography-scope .font-black,
+  .dz-typography-scope .font-extrabold {
+    font-weight: var(--dz-weight-extrabold);
+  }
+
+  .dz-typography-scope .font-bold {
+    font-weight: var(--dz-weight-bold);
+  }
+
+  .dz-typography-scope .font-semibold {
+    font-weight: var(--dz-weight-semibold);
+  }
+
+  .dz-typography-scope .font-medium {
+    font-weight: var(--dz-weight-medium);
+  }
+
+  .dz-typography-scope .font-mono {
+    font-family: var(--dz-font-family);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Garantir les paragraphes explicatifs en Regular (400) */
+  .dz-typography-scope p {
+    font-weight: var(--dz-weight-regular);
+    line-height: 1.56;
+  }
+
+  /* Relever les micro-libellés vers le plancher lisible mobile (14px max selon niveau 8/9) */
+  .dz-typography-scope .text-\[10px\],
+  .dz-typography-scope .text-\[10\.5px\],
+  .dz-typography-scope .text-\[11px\],
+  .dz-typography-scope .text-\[11\.5px\] {
+    font-size: 0.8125rem;
+    line-height: 1.38;
+  }
+
+  .dz-typography-scope .text-xs {
+    font-size: 0.875rem;
+    line-height: 1.42;
+  }
+
+  .dz-typography-scope .text-sm {
+    font-size: 0.96875rem;
+    line-height: 1.48;
+  }
+
+  /* Assurer la couleur noir foncé (#171C2B) sur les paragraphes explicatifs en mode clair */
+  :where(html:not(.dark)) .dz-typography-scope p:where(.text-slate-700, .text-slate-800, .text-slate-600) {
+    color: var(--dz-dark-ink);
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-slide-up {
+  animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* =========================================================
+   DENJXZ12 BET - ANIMATIONS 3D GPU 60 FPS (ECRAN OUVERTURE)
+   ========================================================= */
+
+@keyframes denjxzOrbitSpin {
+  0% {
+    transform: rotateX(72deg) rotateY(-12deg) rotateZ(0deg);
+  }
+  100% {
+    transform: rotateX(72deg) rotateY(-12deg) rotateZ(360deg);
+  }
+}
+
+@keyframes denjxzOrbitSpinReverse {
+  0% {
+    transform: rotateX(74deg) rotateY(14deg) rotateZ(360deg);
+  }
+  100% {
+    transform: rotateX(74deg) rotateY(14deg) rotateZ(0deg);
+  }
+}
+
+@keyframes denjxzGearRotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes denjxzMetallicSweep {
+  0% {
+    transform: translate3d(-140%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.95;
+  }
+  55% {
+    opacity: 0.95;
+  }
+  80%,
+  100% {
+    transform: translate3d(220%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes denjxzTubePulseUp {
+  0% {
+    transform: translate3d(0, 110%, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(0, -110%, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes denjxzSpotlightLeft {
+  0%,
+  100% {
+    transform: rotate(-18deg) scaleY(1);
+    opacity: 0.38;
+  }
+  50% {
+    transform: rotate(6deg) scaleY(1.06);
+    opacity: 0.62;
+  }
+}
+
+@keyframes denjxzSpotlightRight {
+  0%,
+  100% {
+    transform: rotate(18deg) scaleY(1);
+    opacity: 0.38;
+  }
+  50% {
+    transform: rotate(-6deg) scaleY(1.06);
+    opacity: 0.62;
+  }
+}
+
+@keyframes denjxzOrbFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0) scale(1.015);
+  }
+}
+
+@keyframes denjxzEnergyPulse {
+  0%,
+  100% {
+    opacity: 0.38;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes denjxzBarLightFlow {
+  0% {
+    transform: translate3d(-120%, 0, 0);
+  }
+  100% {
+    transform: translate3d(260%, 0, 0);
+  }
+}
+
+@keyframes denjxzCameraBreathe {
+  0%,
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.018) translate3d(0, -0.3%, 0);
+  }
+}
+
+.denjxz-orbit-spin {
+  animation: denjxzOrbitSpin 7.5s linear infinite;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.denjxz-orbit-spin-rev {
+  animation: denjxzOrbitSpinReverse 10.5s linear infinite;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.denjxz-gear-spin {
+  animation: denjxzGearRotate 9s linear infinite;
+  will-change: transform;
+}
+
+.denjxz-metallic-sweep {
+  animation: denjxzMetallicSweep 2.9s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.denjxz-tube-flow {
+  animation: denjxzTubePulseUp 2.1s linear infinite;
+  will-change: transform, opacity;
+}
+
+.denjxz-tube-flow-delayed {
+  animation: denjxzTubePulseUp 2.4s linear 1.05s infinite;
+  will-change: transform, opacity;
+}
+
+.denjxz-spotlight-left {
+  animation: denjxzSpotlightLeft 5.2s ease-in-out infinite;
+  transform-origin: top left;
+  will-change: transform, opacity;
+}
+
+.denjxz-spotlight-right {
+  animation: denjxzSpotlightRight 5.2s ease-in-out infinite;
+  transform-origin: top right;
+  will-change: transform, opacity;
+}
+
+.denjxz-orb-float {
+  animation: denjxzOrbFloat 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.denjxz-energy-pulse {
+  animation: denjxzEnergyPulse 2.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.denjxz-bar-shimmer {
+  animation: denjxzBarLightFlow 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+.denjxz-camera-breathe {
+  animation: denjxzCameraBreathe 8s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes xmasSnowFall {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.78;
+  }
+  88% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(26px, 108vh, 0) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+@keyframes xmasSnowFallLeft {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.68;
+  }
+  88% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(-24px, 108vh, 0) rotate(-160deg);
+    opacity: 0;
+  }
+}
+
+@keyframes xmasStarTwinkle {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes xmasGarlandGlow {
+  0%,
+  100% {
+    opacity: 0.52;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes xmasGoldShimmer {
+  0% {
+    transform: translate3d(-130%, 0, 0) skewX(-18deg);
+  }
+  100% {
+    transform: translate3d(230%, 0, 0) skewX(-18deg);
+  }
+}
+
+.xmas-snow-flake {
+  animation: xmasSnowFall var(--snow-dur, 14s) linear var(--snow-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.xmas-snow-flake-alt {
+  animation: xmasSnowFallLeft var(--snow-dur, 17s) linear var(--snow-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.xmas-star-twinkle {
+  animation: xmasStarTwinkle 3.4s ease-in-out var(--twinkle-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.xmas-garland-bulb {
+  animation: xmasGarlandGlow 2.4s ease-in-out var(--bulb-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.xmas-gold-shimmer {
+  animation: xmasGoldShimmer 4.2s cubic-bezier(0.35, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+@keyframes denjxzLuminousSweep {
+  0% {
+    transform: translate3d(-160%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(240%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(240%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes denjxzPendingPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 1;
+  }
+}
+
+.denjxz-btn-luminous {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.denjxz-btn-luminous::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.28),
+    rgba(253, 224, 71, 0.22),
+    transparent
+  );
+  transform: translate3d(-160%, 0, 0) skewX(-20deg);
+  pointer-events: none;
+  animation: denjxzLuminousSweep 4.8s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.denjxz-pending-pulse {
+  animation: denjxzPendingPulse 2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .denjxz-orbit-spin,
+  .denjxz-orbit-spin-rev,
+  .denjxz-gear-spin,
+  .denjxz-metallic-sweep,
+  .denjxz-tube-flow,
+  .denjxz-tube-flow-delayed,
+  .denjxz-spotlight-left,
+  .denjxz-spotlight-right,
+  .denjxz-orb-float,
+  .denjxz-energy-pulse,
+  .denjxz-bar-shimmer,
+  .denjxz-camera-breathe,
+  .xmas-snow-flake,
+  .xmas-snow-flake-alt,
+  .xmas-star-twinkle,
+  .xmas-garland-bulb,
+  .xmas-gold-shimmer,
+  .denjxz-btn-luminous::after,
+  .denjxz-pending-pulse {
+    animation: none !important;
+  }
+}
+

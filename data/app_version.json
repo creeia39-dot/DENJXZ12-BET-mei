@@ -1,0 +1,35 @@
+{
+  "currentVersion": "v.260.4.1",
+  "latestRelease": {
+    "version": "v.260.4.1",
+    "buildId": "initial",
+    "apkUrl": "",
+    "fileSizeBytes": null,
+    "releaseNotes": "Version stable installée. Aucune nouvelle mise à jour disponible pour le moment.",
+    "highlights": [
+      "Protection complète de votre compte et de vos données",
+      "Synchronisation fluide des matchs et des analyses",
+      "Historique quotidien automatique (00h00 UTC+0)"
+    ],
+    "isMandatory": false,
+    "preservesUserData": true,
+    "publishedAt": "2026-12-27T14:52:51.886Z"
+  },
+  "history": [
+    {
+      "version": "v.260.4.1",
+      "buildId": "initial",
+      "apkUrl": "",
+      "fileSizeBytes": null,
+      "releaseNotes": "Version stable installée. Aucune nouvelle mise à jour disponible pour le moment.",
+      "highlights": [
+        "Protection complète de votre compte et de vos données",
+        "Synchronisation fluide des matchs et des analyses",
+        "Historique quotidien automatique (00h00 UTC+0)"
+      ],
+      "isMandatory": false,
+      "preservesUserData": true,
+      "publishedAt": "2026-12-27T14:52:51.886Z"
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="fr" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>DENJXZ12 BET — Pronostics Football &amp; FIFA</title>
+    <meta name="description" content="DENJXZ12 BET — L'intelligence prédictive du football et FIFA : pronostics probabilistes, analyses algorithmiques en direct et cotes 1xBet." />
+
+    <!-- PWA & Mobile Web App Meta Tags -->
+    <meta name="theme-color" content="#04112E" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="DENJXZ12" />
+    <meta name="application-name" content="DENJXZ12 BET" />
+
+    <!-- Icons & Manifest -->
+    <link rel="manifest" href="/manifest.json" crossorigin="use-credentials" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/pwa-512x512.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="shortcut icon" type="image/png" href="/pwa-192x192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <script>
+      // Early theme & language bootstrap before first paint (prevents blank flash on Chrome Android)
+      (function () {
+        try {
+          var savedLang = localStorage.getItem('denjxz12_preferred_language');
+          if (savedLang) {
+            var lowerLang = String(savedLang).toLowerCase();
+            document.documentElement.lang = lowerLang.indexOf('en') === 0 ? 'en' : lowerLang.indexOf('es') === 0 ? 'es' : 'fr';
+          } else {
+            document.documentElement.lang = 'fr';
+          }
+          var saved = localStorage.getItem('denjxz12_dark_mode') || localStorage.getItem('fc24_dark_mode');
+          var dark = saved === null ? true : JSON.parse(saved) !== false;
+          if (dark) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+
+      // Capture early beforeinstallprompt event before React hydration
+      window.deferredInstallPrompt = null;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        window.deferredInstallPrompt = e;
+        window.dispatchEvent(new Event('pwa-prompt-available'));
+      });
+      window.addEventListener('appinstalled', function () {
+        window.deferredInstallPrompt = null;
+        window.dispatchEvent(new Event('pwa-prompt-updated'));
+      });
+
+      // Boot watchdog & global pre-mount recovery for Chrome Android
+      window.__DENJXZ_APP_MOUNTED__ = false;
+      window.__DENJXZ_CLEAR_CACHE_AND_RELOAD__ = function () {
+        var tasks = [];
+        try {
+          if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+            tasks.push(
+              navigator.serviceWorker.getRegistrations().then(function (regs) {
+                return Promise.all(regs.map(function (r) { return r.unregister(); }));
+              }).catch(function () {})
+            );
+          }
+          if ('caches' in window) {
+            tasks.push(
+              caches.keys().then(function (names) {
+                return Promise.all(names.map(function (n) { return caches.delete(n); }));
+              }).catch(function () {})
+            );
+          }
+        } catch (err) {}
+        Promise.all(tasks).finally(function () {
+          try {
+            var u = new URL(window.location.href);
+            u.searchParams.set('_r', String(Date.now()));
+            window.location.replace(u.toString());
+          } catch (e) {
+            window.location.reload();
+          }
+        });
+      };
+
+      window.__DENJXZ_SHOW_RECOVERY__ = function (reason) {
+        if (window.__DENJXZ_APP_MOUNTED__) return;
+        var root = document.getElementById('root');
+        if (!root) return;
+        var msg = document.getElementById('denjxz-boot-msg');
+        var retry = document.getElementById('denjxz-boot-retry');
+        var detail = document.getElementById('denjxz-boot-detail');
+        if (msg) {
+          msg.textContent = 'Une erreur de chargement est survenue sur ce navigateur.';
+        }
+        if (detail && reason) {
+          detail.textContent = String(reason).slice(0, 180);
+          detail.style.display = 'block';
+        }
+        if (retry) {
+          retry.style.display = 'inline-flex';
+        }
+      };
+
+      window.addEventListener('error', function (event) {
+        if (!window.__DENJXZ_APP_MOUNTED__) {
+          window.__DENJXZ_SHOW_RECOVERY__(event && event.message ? event.message : 'Erreur de script au démarrage');
+        }
+      });
+
+      window.addEventListener('unhandledrejection', function (event) {
+        if (!window.__DENJXZ_APP_MOUNTED__) {
+          var reason = event && event.reason ? (event.reason.message || String(event.reason)) : 'Erreur réseau ou module';
+          window.__DENJXZ_SHOW_RECOVERY__(reason);
+        }
+      });
+    </script>
+
+    <!-- Canonical & SEO -->
+    <link rel="canonical" href="https://denjxz12bet-pronostics.com/" />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="DENJXZ12 BET — Pronostics Football &amp; FIFA" />
+    <meta property="og:description" content="DENJXZ12 BET — L'intelligence prédictive du football et FIFA : pronostics probabilistes certifiés et cotes réelles 1xBet." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="DENJXZ12 BET" />
+    <meta property="og:url" content="https://denjxz12bet-pronostics.com/" />
+    <meta property="og:image" content="https://denjxz12bet-pronostics.com/pwa-512x512.png" />
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://denjxz12bet-pronostics.com/" />
+    <meta name="twitter:title" content="DENJXZ12 BET — Pronostics Football &amp; FIFA" />
+    <meta name="twitter:description" content="DENJXZ12 BET — L'intelligence prédictive du football et FIFA : pronostics probabilistes certifiés et cotes réelles 1xBet." />
+    <meta name="twitter:image" content="https://denjxz12bet-pronostics.com/pwa-512x512.png" />
+
+    <!-- Structured Data (Schema.org) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "DENJXZ12 BET",
+        "url": "https://denjxz12bet-pronostics.com/",
+        "applicationCategory": "SportsApplication",
+        "operatingSystem": "All",
+        "description": "Pronostics Football, FIFA et SEGA en direct : analyses intelligentes, probabilités et cotes en temps réel."
+      }
+    </script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-[#04112E] text-slate-100 font-sans antialiased selection:bg-blue-500 selection:text-white">
+    <div id="root">
+      <div id="denjxz-boot-shell" style="min-height:100dvh;background:linear-gradient(180deg,#061A40 0%,#04112E 52%,#020817 100%);color:#F8FAFC;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:'Inter',system-ui,-apple-system,sans-serif;">
+        <img src="/assets/aistudio/media_1795244121249_c3502353_fcf57ba6.jpg" onerror="this.onerror=null;this.src='/pwa-192x192.png';" alt="DENJXZ12 BET" width="88" height="88" style="width:88px;height:88px;border-radius:24px;border:2px solid rgba(251,191,36,0.65);box-shadow:0 12px 32px rgba(14,165,233,0.28);margin-bottom:16px;object-fit:cover;" />
+        <div style="font-size:22px;font-weight:900;letter-spacing:-0.02em;margin-bottom:12px;">DENJXZ12 <span style="color:#FBBF24;">BET</span></div>
+        <div style="width:180px;height:5px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden;margin-bottom:12px;">
+          <div style="width:45%;height:100%;border-radius:999px;background:linear-gradient(90deg,#38BDF8,#2563EB,#FBBF24);"></div>
+        </div>
+        <div id="denjxz-boot-msg" style="font-size:13px;color:#BAE6FD;max-width:300px;line-height:1.45;margin-bottom:16px;">Chargement de DENJXZ12 BET...</div>
+        <div id="denjxz-boot-detail" style="display:none;font-size:11px;color:#FCA5A5;background:rgba(127,29,29,0.35);border:1px solid rgba(248,113,113,0.35);border-radius:10px;padding:8px 12px;max-width:320px;margin-bottom:14px;word-break:break-word;"></div>
+        <button id="denjxz-boot-retry" type="button" onclick="window.__DENJXZ_CLEAR_CACHE_AND_RELOAD__()" style="display:none;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:14px;border:1px solid rgba(251,191,36,0.5);background:linear-gradient(90deg,#0EA5E9,#2563EB);color:#FFFFFF;font-weight:800;font-size:13px;cursor:pointer;">Réessayer &amp; Réparer le cache</button>
+      </div>
+    </div>
+
+    <script>
+      // Show recovery button if JS fails to mount React within 12 seconds (e.g. mobile network drop / blocked chunk)
+      window.setTimeout(function () {
+        if (!window.__DENJXZ_APP_MOUNTED__) {
+          window.__DENJXZ_SHOW_RECOVERY__('Le chargement prend plus de temps que prévu sur votre connexion.');
+        }
+      }, 12000);
+    </script>
+
+    <script type="module" src="/src/main.tsx"></script>
+
+  </body>
+</html>

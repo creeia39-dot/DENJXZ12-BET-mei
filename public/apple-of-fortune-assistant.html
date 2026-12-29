@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assistant Stratégique : Apple of Fortune (Jeu de la Pomme)</title>
+  <style>
+    /* =====================================================================
+       VARIABLES & THÈME DARK MODE (Mobile-First)
+       ===================================================================== */
+    :root {
+      --bg: #0f172a;
+      --bg-soft: #0b1222;
+      --card: #1e293b;
+      --card-elevated: #263449;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --emerald-glow: rgba(16, 185, 129, 0.42);
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.16);
+      --gold-glow: rgba(245, 158, 11, 0.35);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(245, 158, 11, 0.14), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.45;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 14px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* En-tête */
+    .header-card {
+      background: linear-gradient(135deg, #132238 0%, var(--card) 60%, #1d2d2a 100%);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 14px 34px rgba(2, 6, 23, 0.45);
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #a7f3d0;
+      background: var(--emerald-soft);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      margin-bottom: 10px;
+    }
+
+    .header-card h1 {
+      margin: 0;
+      font-size: clamp(1.2rem, 4.2vw, 1.65rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .header-card p {
+      margin: 6px 0 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    /* Cartes génériques */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 10px 26px rgba(2, 6, 23, 0.32);
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 14px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #f1f5f9;
+    }
+
+    /* Formulaire Calculateur */
+    .stake-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .stake-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stake-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .stake-input {
+      width: 100%;
+      padding: 13px 68px 13px 14px;
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .stake-input:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    .stake-suffix {
+      position: absolute;
+      right: 14px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--gold);
+      pointer-events: none;
+    }
+
+    .quick-stakes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .quick-btn {
+      flex: 1 1 auto;
+      min-width: 68px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: #cbd5e1;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    .quick-btn:hover,
+    .quick-btn:active {
+      border-color: var(--gold);
+      color: #fef3c7;
+      background: var(--gold-soft);
+    }
+
+    /* Sélecteur de profil de risque */
+    .risk-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .risk-btn {
+      padding: 11px 8px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--bg-soft);
+      color: #cbd5e1;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.2s ease;
+    }
+
+    .risk-btn .risk-name {
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .risk-btn .risk-meta {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .risk-btn.active {
+      border-color: var(--emerald);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.22), rgba(16, 185, 129, 0.08));
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.3), 0 8px 18px rgba(16, 185, 129, 0.16);
+    }
+
+    .risk-btn.active .risk-meta {
+      color: #a7f3d0;
+    }
+
+    .risk-btn[data-risk="balanced"].active {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.22), rgba(245, 158, 11, 0.07));
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.3), 0 8px 18px rgba(245, 158, 11, 0.14);
+    }
+
+    .risk-btn[data-risk="balanced"].active .risk-meta {
+      color: #fde68a;
+    }
+
+    /* Résultats KPI temps réel */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 520px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .kpi-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+    }
+
+    .kpi-box.highlight-emerald {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.14), var(--bg-soft));
+    }
+
+    .kpi-box.highlight-gold {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.14), var(--bg-soft));
+    }
+
+    .kpi-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .kpi-value {
+      margin-top: 3px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+
+    .kpi-box.highlight-emerald .kpi-value {
+      color: #34d399;
+    }
+
+    .kpi-box.highlight-gold .kpi-value {
+      color: #fbbf24;
+    }
+
+    .kpi-sub {
+      margin-top: 2px;
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    /* Boutons d'action de la grille */
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      min-height: 46px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 16px;
+      transition: transform 0.14s ease, filter 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn-primary {
+      border: 1px solid rgba(110, 231, 183, 0.55);
+      background: linear-gradient(135deg, var(--emerald), #059669);
+      color: #022c22;
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.07);
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: #e2e8f0;
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+    }
+
+    .btn-primary:active,
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    /* Grille interactive 10 x 5 */
+    .grid-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tier-row {
+      display: grid;
+      grid-template-columns: 62px 1fr 94px;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+      position: relative;
+    }
+
+    @media (min-width: 520px) {
+      .tier-row {
+        grid-template-columns: 74px 1fr 118px;
+        gap: 10px;
+        padding: 8px 10px;
+      }
+    }
+
+    .tier-row.is-in-path {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.06);
+    }
+
+    .tier-row.is-target {
+      border-color: var(--gold);
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.22), rgba(16, 185, 129, 0.14), rgba(245, 158, 11, 0.12));
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.4), 0 8px 22px rgba(245, 158, 11, 0.2);
+    }
+
+    .tier-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .tier-level {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .tier-mult {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tier-row.is-target .tier-mult {
+      color: #fbbf24;
+    }
+
+    .tier-prob {
+      font-size: 0.62rem;
+      color: #64748b;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cells-group {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .apple-cell {
+      aspect-ratio: 1 / 1;
+      max-height: 44px;
+      width: 100%;
+      border-radius: 11px;
+      border: 1.5px solid rgba(148, 163, 184, 0.22);
+      background: linear-gradient(180deg, #273549 0%, #192436 100%);
+      color: #64748b;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .apple-cell.is-selected {
+      border-color: var(--emerald);
+      background: radial-gradient(circle at 50% 35%, rgba(16, 185, 129, 0.45), rgba(6, 78, 59, 0.92));
+      box-shadow: 0 0 14px var(--emerald-glow);
+      transform: scale(1.06);
+      color: #ffffff;
+      animation: popApple 0.28s ease-out;
+    }
+
+    .tier-row.is-target .apple-cell.is-selected {
+      border-color: var(--gold);
+      box-shadow: 0 0 16px var(--gold-glow);
+    }
+
+    @keyframes popApple {
+      0% { transform: scale(0.75); opacity: 0.5; }
+      70% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1.06); opacity: 1; }
+    }
+
+    .tier-payout {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .payout-amount {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .tier-row.is-target .payout-amount {
+      color: #fde68a;
+    }
+
+    .cashout-badge {
+      display: none;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 0.6rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background: var(--gold);
+      color: #1e1b0a;
+      white-space: nowrap;
+    }
+
+    .tier-row.is-target .cashout-badge {
+      display: inline-block;
+    }
+
+    .simulation-status {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      text-align: center;
+    }
+
+    .simulation-status strong {
+      color: #34d399;
+    }
+
+    /* Mentions légales obligatoires */
+    .legal-notice {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .legal-notice strong {
+      color: var(--gold);
+    }
+  </style>
+</head>
+<body>
+  <main class="app-container" id="appleFortuneAssistant">
+    <!-- En-tête du module -->
+    <header class="header-card">
+      <div class="header-badge">🍏 Simulation &amp; Gestion de Mise</div>
+      <h1>Assistant Stratégique : Apple of Fortune</h1>
+      <p>
+        Calculez vos gains potentiels en FCFA, visualisez la probabilité mathématique réelle de chaque palier
+        et simulez un chemin de sortie discipliné sur la grille 10 × 5.
+      </p>
+    </header>
+
+    <!-- Section A : Calculateur de gains et de probabilités -->
+    <section class="card" aria-label="Calculateur de gains et probabilités">
+      <h2 class="card-title">
+        <span>1. Calculateur de gains &amp; probabilités</span>
+        <span style="font-size:0.74rem; color:#f59e0b; font-weight:700;">Devise : FCFA</span>
+      </h2>
+
+      <div class="stake-group">
+        <label class="stake-label" for="stakeInput">
+          <span>Mise de départ</span>
+          <span id="stakeFormattedHint" style="color:#34d399; font-variant-numeric:tabular-nums;">1 000 FCFA</span>
+        </label>
+        <div class="stake-input-wrap">
+          <input
+            id="stakeInput"
+            class="stake-input"
+            type="number"
+            min="100"
+            step="50"
+            value="1000"
+            inputmode="numeric"
+            aria-label="Mise de départ en FCFA"
+          />
+          <span class="stake-suffix">FCFA</span>
+        </div>
+        <div class="quick-stakes" aria-label="Mises rapides">
+          <button type="button" class="quick-btn" data-stake="500">500 F</button>
+          <button type="button" class="quick-btn" data-stake="1000">1 000 F</button>
+          <button type="button" class="quick-btn" data-stake="2500">2 500 F</button>
+          <button type="button" class="quick-btn" data-stake="5000">5 000 F</button>
+          <button type="button" class="quick-btn" data-stake="10000">10 000 F</button>
+        </div>
+      </div>
+
+      <div class="stake-label" style="margin-bottom:8px;">
+        <span>Profil de risque</span>
+        <span id="activeTargetLabel" style="color:#fbbf24;">Palier 3 · x1.93</span>
+      </div>
+      <div class="risk-grid" role="radiogroup" aria-label="Profil de risque">
+        <button type="button" class="risk-btn active" data-risk="prudent" role="radio" aria-checked="true">
+          <span class="risk-name">🛡️ Prudent</span>
+          <span class="risk-meta">Palier 3 · x1.93</span>
+        </button>
+        <button type="button" class="risk-btn" data-risk="balanced" role="radio" aria-checked="false">
+          <span class="risk-name">⚖️ Équilibré</span>
+          <span class="risk-meta">Palier 4 · x2.41</span>
+        </button>
+        <button type="button" class="risk-btn" data-risk="offensive" role="radio" aria-checked="false">
+          <span class="risk-name">🚀 Offensif</span>
+          <span class="risk-meta">Palier 6 · x6.71</span>
+        </button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box highlight-emerald">
+          <div class="kpi-label">Gain potentiel</div>
+          <div class="kpi-value" id="kpiGain">1 930 F</div>
+          <div class="kpi-sub" id="kpiProfit">Bénéfice : +930 F</div>
+        </div>
+        <div class="kpi-box highlight-gold">
+          <div class="kpi-label">Multiplicateur</div>
+          <div class="kpi-value" id="kpiMult">x1.93</div>
+          <div class="kpi-sub" id="kpiLevel">Palier objectif : 3</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Probabilité réelle</div>
+          <div class="kpi-value" id="kpiProb">51,20%</div>
+          <div class="kpi-sub" id="kpiOddsText">≈ 1 chance sur 2,0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Risque d’échec</div>
+          <div class="kpi-value" id="kpiFail" style="color:#fda4af;">48,80%</div>
+          <div class="kpi-sub">Avant ce palier</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section B : Grille interactive 10 paliers x 5 cases -->
+    <section class="card" aria-label="Grille interactive de simulation">
+      <h2 class="card-title">
+        <span>2. Grille interactive (10 paliers × 5 cases)</span>
+        <span style="font-size:0.72rem; color:#94a3b8;">Bas → Haut</span>
+      </h2>
+
+      <div class="actions-row">
+        <button type="button" id="generateBtn" class="btn-primary">
+          <span>🍏</span>
+          <span>Générer un chemin suggéré</span>
+        </button>
+        <button type="button" id="resetBtn" class="btn-secondary">
+          ↺ Réinitialiser
+        </button>
+      </div>
+
+      <div id="simulationGrid" class="grid-wrapper" aria-live="polite"></div>
+
+      <div id="simulationStatus" class="simulation-status">
+        Choisissez un profil de risque puis cliquez sur <strong>« Générer un chemin suggéré »</strong> pour simuler un parcours aléatoire jusqu'au palier objectif.
+      </div>
+    </section>
+
+    <!-- Section C : Transparence & Mentions légales -->
+    <footer class="legal-notice" role="note">
+      <strong>Avertissement :</strong> Apple of Fortune utilise un générateur aléatoire (RNG).
+      Cet outil est un assistant de gestion de mise et de simulation statistique qui ne garantit aucun gain.
+      Jouez de manière responsable.
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         DONNÉES OFFICIELLES APPROXIMATIVES (10 paliers, de bas en haut)
+         Probabilités réelles Apple of Fortune (5 cases par ligne) :
+         - Paliers 1 à 4 : 4 pommes saines / 5 (80% par palier)
+         - Paliers 5 à 7 : 3 pommes saines / 5 (60% par palier)
+         - Paliers 8 à 9 : 2 pommes saines / 5 (40% par palier)
+         - Palier 10     : 1 pomme saine   / 5 (20% par palier)
+         ===================================================================== */
+      const LEVELS = [
+        { level: 1,  multiplier: 1.23,   safeCount: 4 },
+        { level: 2,  multiplier: 1.54,   safeCount: 4 },
+        { level: 3,  multiplier: 1.93,   safeCount: 4 },
+        { level: 4,  multiplier: 2.41,   safeCount: 4 },
+        { level: 5,  multiplier: 4.02,   safeCount: 3 },
+        { level: 6,  multiplier: 6.71,   safeCount: 3 },
+        { level: 7,  multiplier: 11.18,  safeCount: 3 },
+        { level: 8,  multiplier: 27.97,  safeCount: 2 },
+        { level: 9,  multiplier: 69.93,  safeCount: 2 },
+        { level: 10, multiplier: 349.68, safeCount: 1 }
+      ];
+
+      // Calcul cumulatif des probabilités mathématiques exactes
+      let cumulative = 1;
+      for (const item of LEVELS) {
+        cumulative *= item.safeCount / 5;
+        item.cumulativeProb = cumulative; // ex : 0.512 pour palier 3
+      }
+
+      const RISK_PROFILES = {
+        prudent:   { label: 'Prudent',   targetLevel: 3 },
+        balanced:  { label: 'Équilibré', targetLevel: 4 },
+        offensive: { label: 'Offensif',  targetLevel: 6 }
+      };
+
+      const COLS = 5;
+
+      // État local de l'interface
+      const state = {
+        stake: 1000,
+        risk: 'prudent',
+        suggestedPath: {} // ex: { 1: 2, 2: 0, 3: 4 } -> col index par palier
+      };
+
+      // Références DOM
+      const stakeInput = document.getElementById('stakeInput');
+      const stakeFormattedHint = document.getElementById('stakeFormattedHint');
+      const activeTargetLabel = document.getElementById('activeTargetLabel');
+      const riskButtons = Array.from(document.querySelectorAll('.risk-btn'));
+      const quickButtons = Array.from(document.querySelectorAll('.quick-btn'));
+      const kpiGain = document.getElementById('kpiGain');
+      const kpiProfit = document.getElementById('kpiProfit');
+      const kpiMult = document.getElementById('kpiMult');
+      const kpiLevel = document.getElementById('kpiLevel');
+      const kpiProb = document.getElementById('kpiProb');
+      const kpiOddsText = document.getElementById('kpiOddsText');
+      const kpiFail = document.getElementById('kpiFail');
+      const gridEl = document.getElementById('simulationGrid');
+      const generateBtn = document.getElementById('generateBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const statusEl = document.getElementById('simulationStatus');
+
+      function formatFcfa(amount) {
+        return Math.round(amount).toLocaleString('fr-FR');
+      }
+
+      function formatPercentFr(ratio) {
+        return (ratio * 100).toFixed(2).replace('.', ',') + '%';
+      }
+
+      function getTargetConfig() {
+        const profile = RISK_PROFILES[state.risk] || RISK_PROFILES.prudent;
+        const levelData = LEVELS.find((l) => l.level === profile.targetLevel) || LEVELS[2];
+        return { profile, levelData };
+      }
+
+      // Générateur aléatoire cryptographique si disponible
+      function randomInt(maxExclusive) {
+        if (window.crypto && window.crypto.getRandomValues) {
+          const buf = new Uint32Array(1);
+          window.crypto.getRandomValues(buf);
+          return buf[0] % maxExclusive;
+        }
+        return Math.floor(Math.random() * maxExclusive);
+      }
+
+      function updateCalculator() {
+        const safeStake = Number.isFinite(state.stake) && state.stake >= 0 ? state.stake : 0;
+        const { profile, levelData } = getTargetConfig();
+        const gain = safeStake * levelData.multiplier;
+        const profit = Math.max(0, gain - safeStake);
+        const failProb = 1 - levelData.cumulativeProb;
+        const oneIn = levelData.cumulativeProb > 0 ? 1 / levelData.cumulativeProb : 0;
+
+        stakeFormattedHint.textContent = formatFcfa(safeStake) + ' FCFA';
+        activeTargetLabel.textContent =
+          profile.label + ' · Palier ' + levelData.level + ' (x' + levelData.multiplier.toFixed(2) + ')';
+
+        kpiGain.textContent = formatFcfa(gain) + ' F';
+        kpiProfit.textContent = 'Bénéfice : +' + formatFcfa(profit) + ' F';
+        kpiMult.textContent = 'x' + levelData.multiplier.toFixed(2);
+        kpiLevel.textContent = 'Palier objectif : ' + levelData.level;
+        kpiProb.textContent = formatPercentFr(levelData.cumulativeProb);
+        kpiOddsText.textContent = '≈ 1 chance sur ' + oneIn.toFixed(1).replace('.', ',');
+        kpiFail.textContent = formatPercentFr(failProb);
+      }
+
+      function renderGrid() {
+        const { levelData } = getTargetConfig();
+        const hasPath = Object.keys(state.suggestedPath).length > 0;
+        const safeStake = Number.isFinite(state.stake) && state.stake >= 0 ? state.stake : 0;
+
+        // Affichage visuel du Palier 10 (haut) au Palier 1 (bas)
+        const levelsTopDown = [...LEVELS].reverse();
+        const fragment = document.createDocumentFragment();
+
+        for (const item of levelsTopDown) {
+          const row = document.createElement('div');
+          row.className = 'tier-row';
+
+          const pickedCol = state.suggestedPath[item.level];
+          const isInPath = pickedCol !== undefined;
+          const isTarget = item.level === levelData.level && hasPath;
+
+          if (isInPath) row.classList.add('is-in-path');
+          if (isTarget) row.classList.add('is-target');
+
+          // Colonne gauche : palier, multiplicateur et probabilité cumulée
+          const meta = document.createElement('div');
+          meta.className = 'tier-meta';
+          meta.innerHTML =
+            '<span class="tier-level">Niv. ' + item.level + '</span>' +
+            '<span class="tier-mult">x' + item.multiplier.toFixed(2) + '</span>' +
+            '<span class="tier-prob">' + formatPercentFr(item.cumulativeProb) + '</span>';
+
+          // Centre : 5 cases
+          const cells = document.createElement('div');
+          cells.className = 'cells-group';
+
+          for (let c = 0; c < COLS; c++) {
+            const cell = document.createElement('div');
+            cell.className = 'apple-cell';
+            cell.setAttribute('aria-label', 'Palier ' + item.level + ', case ' + (c + 1));
+
+            if (pickedCol === c) {
+              cell.classList.add('is-selected');
+              cell.textContent = '🍏';
+            } else {
+              cell.textContent = '•';
+            }
+            cells.appendChild(cell);
+          }
+
+          // Colonne droite : gain FCFA + badge « Encaisser ici » sur le palier cible
+          const payout = document.createElement('div');
+          payout.className = 'tier-payout';
+
+          const amount = document.createElement('span');
+          amount.className = 'payout-amount';
+          amount.textContent = formatFcfa(safeStake * item.multiplier) + ' F';
+
+          const badge = document.createElement('span');
+          badge.className = 'cashout-badge';
+          badge.textContent = 'Encaisser ici';
+
+          payout.appendChild(amount);
+          payout.appendChild(badge);
+
+          row.appendChild(meta);
+          row.appendChild(cells);
+          row.appendChild(payout);
+          fragment.appendChild(row);
+        }
+
+        gridEl.innerHTML = '';
+        gridEl.appendChild(fragment);
+      }
+
+      function generateSuggestedPath() {
+        const { profile, levelData } = getTargetConfig();
+        const nextPath = {};
+
+        for (let lv = 1; lv <= levelData.level; lv++) {
+          nextPath[lv] = randomInt(COLS);
+        }
+
+        state.suggestedPath = nextPath;
+        renderGrid();
+
+        const gain = state.stake * levelData.multiplier;
+        statusEl.innerHTML =
+          'Chemin aléatoire simulé (profil <strong>' + profile.label + '</strong>) : ' +
+          'visez l’encaissement au <strong>Palier ' + levelData.level + '</strong> ' +
+          '(<strong>' + formatFcfa(gain) + ' FCFA</strong>, probabilité réelle ' +
+          '<strong>' + formatPercentFr(levelData.cumulativeProb) + '</strong>).';
+      }
+
+      function resetGrid() {
+        state.suggestedPath = {};
+        renderGrid();
+        statusEl.innerHTML =
+          'Grille réinitialisée. Cliquez sur <strong>« Générer un chemin suggéré »</strong> pour lancer une nouvelle simulation.';
+      }
+
+      // Écouteurs d'événements
+      stakeInput.addEventListener('input', function () {
+        const val = parseFloat(stakeInput.value);
+        state.stake = Number.isFinite(val) && val >= 0 ? val : 0;
+        updateCalculator();
+        renderGrid();
+      });
+
+      quickButtons.forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const val = parseFloat(btn.getAttribute('data-stake'));
+          if (Number.isFinite(val)) {
+            state.stake = val;
+            stakeInput.value = String(val);
+            updateCalculator();
+            renderGrid();
+          }
+        });
+      });
+
+      riskButtons.forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const nextRisk = btn.getAttribute('data-risk');
+          if (!RISK_PROFILES[nextRisk]) return;
+
+          state.risk = nextRisk;
+          riskButtons.forEach((b) => {
+            const active = b.getAttribute('data-risk') === nextRisk;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-checked', String(active));
+          });
+
+          // Si un chemin existe déjà, on l'adapte automatiquement au nouveau palier objectif
+          if (Object.keys(state.suggestedPath).length > 0) {
+            generateSuggestedPath();
+          } else {
+            updateCalculator();
+            renderGrid();
+          }
+        });
+      });
+
+      generateBtn.addEventListener('click', generateSuggestedPath);
+      resetBtn.addEventListener('click', resetGrid);
+
+      // Initialisation
+      updateCalculator();
+      renderGrid();
+    })();
+  </script>
+</body>
+</html>
