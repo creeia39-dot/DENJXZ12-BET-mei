@@ -27,7 +27,6 @@ import {
 } from 'lucide-react';
 import { TabType, UserAccount } from '../types';
 import { AppLogo } from './AppLogo';
-import { ChristmasFairyLightsStrip } from './ChristmasAtmosphere';
 import { useAppLanguage, translate } from '../utils/i18n';
 
 interface SideDrawerMenuProps {
@@ -156,9 +155,8 @@ export const SideDrawerMenu: React.FC<SideDrawerMenuProps> = ({
             transition={{ type: 'spring', stiffness: 360, damping: 34, mass: 0.8 }}
             className="relative z-10 w-[86vw] max-w-[330px] h-full bg-[#040E24] text-white border-r border-sky-400/35 shadow-[12px_0_40px_rgba(2,8,23,0.7)] flex flex-col overflow-hidden"
           >
-            {/* En-tête Noël Bleu Nuit DENJXZ12 BET */}
+            {/* En-tête Bleu Nuit DENJXZ12 BET */}
             <div className="relative px-4 pt-4 pb-3 bg-gradient-to-br from-[#0B204A] via-[#061329] to-[#040E24] border-b border-sky-400/25">
-              <ChristmasFairyLightsStrip className="mb-2.5 opacity-90" />
               <div className="flex items-center justify-between gap-2">
                 <AppLogo size="md" showText />
                 <button
@@ -207,7 +205,7 @@ export const SideDrawerMenu: React.FC<SideDrawerMenuProps> = ({
                     }`}
                   >
                     {isVip || isAdmin ? <Crown className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
-                    <span>{isAdmin ? 'ADMIN' : isVip ? 'VIP' : 'MEMBRE'}</span>
+                    <span>{isAdmin ? 'PROPRIÉTAIRE' : isVip ? 'VIP' : 'MEMBRE'}</span>
                   </span>
                 </button>
               )}

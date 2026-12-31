@@ -13,6 +13,7 @@ import {
   UserAccount,
 } from '../types';
 import { getAllUsers, getUserById, isTestAccount } from './userManager';
+import { isOwnerAccount } from './adminConfig';
 import { evaluatePredictionOutcome } from '../utils/predictionEvaluator';
 import { getCanonicalTeamName } from '../utils/teamNormalizer';
 import { getFinishedMatchesToday } from './historyManager';
@@ -462,7 +463,7 @@ function computeUserTipsterState(
     handle: buildPublicHandle(targetUser),
     avatarUrl: targetUser.avatarUrl || '',
     role: targetUser.role,
-    isVip: Boolean(targetUser.isVip || targetUser.isUnlimited || targetUser.role === 'admin'),
+    isVip: Boolean(targetUser.isVip || targetUser.isUnlimited || isOwnerAccount(targetUser)),
     joinedAt: targetUser.createdAt,
     followersCount,
     followingCount,
@@ -492,7 +493,7 @@ function computeUserTipsterState(
 
 function getEligibleCommunityUsers(): UserAccount[] {
   return getAllUsers().filter(
-    (u) => !isTestAccount(u) && (u.status === 'ACTIVE' || u.role === 'admin')
+    (u) => !isTestAccount(u) && (u.status === 'ACTIVE' || isOwnerAccount(u))
   );
 }
 
@@ -579,7 +580,7 @@ export function toggleFollowTipster(
     throw new Error('Vous ne pouvez pas vous suivre vous-même.');
   }
   const targetUser = getUserById(targetUserId);
-  if (!targetUser || isTestAccount(targetUser) || (targetUser.status !== 'ACTIVE' && targetUser.role !== 'admin')) {
+  if (!targetUser || isTestAccount(targetUser) || (targetUser.status !== 'ACTIVE' && !isOwnerAccount(targetUser))) {
     throw new Error('Pronostiqueur introuvable.');
   }
 
@@ -616,7 +617,7 @@ export function publishTipsterPrediction(
   availableMatches: MatchData[]
 ): TipsterPredictionRecord {
   const user = getUserById(userId);
-  if (!user || (user.status !== 'ACTIVE' && user.role !== 'admin')) {
+  if (!user || (user.status !== 'ACTIVE' && !isOwnerAccount(user))) {
     throw new Error('Compte non autorisé à publier un pronostic.');
   }
 

@@ -274,7 +274,7 @@ export const MatchPresentationCard: React.FC<MatchPresentationCardProps> = ({
     const formNote =
       formT1Raw && formT2Raw
         ? 'La forme récente vérifiée est disponible pour les deux équipes.'
-        : 'L’historique complet des 5 derniers matchs n’est pas encore remonté par le flux officiel pour au moins une équipe.';
+        : 'L’historique complet des 5 derniers matchs n’est pas encore disponible pour au moins une équipe.';
 
     const standingNote =
       standingT1 || standingT2
@@ -294,7 +294,6 @@ export const MatchPresentationCard: React.FC<MatchPresentationCardProps> = ({
     return `Selon l’estimation statistique actuelle (${team1} : ${probHome}%, Nul : ${probDraw}%, ${team2} : ${probAway}%), le scénario le plus fréquent du modèle est ${probableScore || 'en cours de calcul'}. ${formNote}${standingNote}${oddsNote}`;
   };
 
-  const dataSources = detailedAnalysis?.realDossier?.dataSourcesUsed || [];
 
   return (
     <article className="bg-white rounded-3xl border border-blue-100 shadow-sm overflow-hidden text-slate-900">
@@ -563,8 +562,7 @@ export const MatchPresentationCard: React.FC<MatchPresentationCardProps> = ({
           <div className="pt-2 flex items-start gap-2 text-xs text-slate-500 leading-snug">
             <ShieldAlert className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
             <span>
-              Ces indicateurs sont des estimations statistiques issues des données disponibles
-              {dataSources.length > 0 ? ` (${dataSources.join(', ')})` : ''}. Un résultat sportif
+              Ces indicateurs sont des estimations statistiques issues des données disponibles. Un résultat sportif
               n’est jamais garanti.
             </span>
           </div>

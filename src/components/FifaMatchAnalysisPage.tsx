@@ -427,8 +427,7 @@ export const FifaMatchAnalysisPage: React.FC<FifaMatchAnalysisPageProps> = ({
             <div className="pt-3 flex items-start gap-2 dz-meta text-slate-500 border-t border-slate-100">
               <ShieldAlert className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
               <span>
-                Ces indications reposent sur une estimation statistique issue du flux officiel
-                1xBet. Aucun résultat n’est garanti.
+                Ces indications reposent sur une estimation statistique. Aucun résultat n’est garanti.
               </span>
             </div>
           </section>

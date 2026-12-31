@@ -30,9 +30,7 @@ export function evaluateVipAccess(
   }
 
   const roleUpper = String(user.role || '').toUpperCase();
-  const isAdminUser =
-    roleUpper === 'ADMIN' ||
-    roleUpper === 'SUPER_ADMIN';
+  const isAdminUser = roleUpper === 'OWNER';
 
   if (isAdminUser) {
     return {
@@ -41,7 +39,7 @@ export function evaluateVipAccess(
       isAdmin: true,
       expiresAt: null,
       daysRemaining: null,
-      statusLabel: 'Administrateur · VIP Illimité',
+      statusLabel: 'Propriétaire · VIP Illimité',
     };
   }
 

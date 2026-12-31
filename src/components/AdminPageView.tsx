@@ -57,6 +57,7 @@ import { AdminAppUpdatePanel } from './AdminAppUpdatePanel';
 import { AdminAiSupportPanel } from './AdminAiSupportPanel';
 import { AdminReviewsPanel } from './AdminReviewsPanel';
 import { AdminInboxPanel } from './AdminInboxPanel';
+import { AdminSecurityPanel } from './AdminSecurityPanel';
 
 export type AdminSectionTab =
   | 'USERS'
@@ -74,7 +75,8 @@ export type AdminSectionTab =
   | 'APP_UPDATES'
   | 'AI_SUPPORT'
   | 'REVIEWS'
-  | 'INBOX';
+  | 'INBOX'
+  | 'SECURITY';
 
 interface AdminPageViewProps {
   onBackToHome: () => void;
@@ -97,7 +99,7 @@ export const AdminPageView: React.FC<AdminPageViewProps> = ({
   onOpenVideoAi,
   initialSection,
 }) => {
-  const { user: currentUser, authFetch } = useAuth();
+  const { user: currentUser, isOwner, authFetch } = useAuth();
   const [users, setUsers] = useState<UserAccount[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [statusFilter, setStatusFilter] = useState<'ALL' | UserStatus>('ALL');
@@ -141,9 +143,7 @@ export const AdminPageView: React.FC<AdminPageViewProps> = ({
     vipDuration: 'none' as 'none' | '7' | '15' | '30' | '90' | '180' | '365' | 'unlimited',
   });
 
-  const isSuperAdmin = ['ADMIN', 'SUPER_ADMIN'].includes(
-    String(currentUser?.role || '').toUpperCase()
-  );
+  const isSuperAdmin = isOwner;
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -975,6 +975,18 @@ export const AdminPageView: React.FC<AdminPageViewProps> = ({
           <Mail className="w-4 h-4 shrink-0" />
           <span className="truncate">Messagerie</span>
         </button>
+
+        <button
+          onClick={() => setAdminSection('SECURITY')}
+          className={`py-3 px-3 rounded-xl font-black text-xs flex items-center justify-center gap-1.5 transition ${
+            adminSection === 'SECURITY'
+              ? 'bg-[#0044B4] text-white shadow-md shadow-blue-500/20'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+          }`}
+        >
+          <ShieldCheck className="w-4 h-4 shrink-0" />
+          <span className="truncate">Sécurité</span>
+        </button>
       </div>
 
       {adminSection === 'VIP_PROMO' ? (
@@ -995,6 +1007,8 @@ export const AdminPageView: React.FC<AdminPageViewProps> = ({
         <AdminReviewsPanel authFetch={authFetch} onNotify={showToast} />
       ) : adminSection === 'INBOX' ? (
         <AdminInboxPanel users={realUsers} authFetch={authFetch} onNotify={showToast} />
+      ) : adminSection === 'SECURITY' ? (
+        <AdminSecurityPanel onNotify={showToast} />
       ) : adminSection === 'TELEGRAM' ? (
         <AdminTelegramPanel />
       ) : adminSection === '1XBET_ANDROID' ? (
@@ -1949,7 +1963,7 @@ export const AdminPageView: React.FC<AdminPageViewProps> = ({
       ) : (
         <div className="space-y-4">
           {filteredUsers.map((u) => {
-            const isUserAdmin = ['ADMIN', 'SUPER_ADMIN'].includes(String(u.role || '').toUpperCase());
+            const isUserAdmin = String(u.role || '').toUpperCase() === 'OWNER';
             const rawPhone = u.phoneOrWhatsApp || (u as any).phone || '';
             const cleanPhone = rawPhone.replace(/[^0-9]/g, '');
             const whatsAppUrl = cleanPhone

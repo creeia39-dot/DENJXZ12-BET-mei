@@ -355,6 +355,7 @@ export interface GeneratedCoupon {
 }
 
 export type UserStatus = 'PENDING' | 'ACTIVE' | 'SUSPENDED';
+export type UserRole = 'user' | 'admin' | 'OWNER';
 
 export interface UserAccount {
   id: string;
@@ -370,7 +371,8 @@ export interface UserAccount {
   vipExpiresAt?: string | null; // Date ISO d'expiration VIP (null = sans expiration)
   vipActivatedAt?: string;      // Date ISO d'activation VIP
   vipPlan?: string;             // Libellé du forfait VIP actif
-  role: 'user' | 'admin';
+  role: UserRole;
+  tokenVersion?: number;        // Version de session côté serveur pour révocation instantanée
   createdAt: string;
   lastLoginAt: string;
   planPurchased?: string;
@@ -1467,7 +1469,7 @@ export interface TipsterPublicSummary {
   name: string;
   handle: string;
   avatarUrl: string;
-  role: 'user' | 'admin';
+  role: UserRole;
   isVip: boolean;
   joinedAt: string;
   followersCount: number;

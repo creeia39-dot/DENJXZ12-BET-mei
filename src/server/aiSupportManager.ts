@@ -296,8 +296,8 @@ function buildDenjxSystemInstruction(user: UserAccount): string {
       : 'Aucune promotion spéciale active en ce moment.';
 
   const userVipLine =
-    user.role === 'admin'
-      ? 'Administrateur (accès complet)'
+    user.role === 'OWNER'
+      ? 'Propriétaire unique (accès complet)'
       : userVip.isVipActive
       ? `VIP actif${userVip.expiresAt ? ` jusqu'au ${formatVipDate(userVip.expiresAt)}` : ''}`
       : userVip.isExpired

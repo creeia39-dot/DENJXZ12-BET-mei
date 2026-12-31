@@ -21,7 +21,7 @@ export const AppLogo: React.FC<AppLogoProps> = ({
 
   return (
     <div className={`flex items-center gap-2.5 ${className}`}>
-      {/* Logo DENJXZ12 BET conservé avec bordure festive bleu lumineux & or */}
+      {/* Logo DENJXZ12 BET avec bordure bleu lumineux & or */}
       <div
         className={`${sizeMap[size]} rounded-2xl overflow-hidden p-0.5 bg-gradient-to-tr from-[#2563EB] via-amber-400 to-[#0EA5E9] shadow-lg shadow-blue-500/20 border border-amber-300/60 shrink-0 transition-transform active:scale-95`}
       >

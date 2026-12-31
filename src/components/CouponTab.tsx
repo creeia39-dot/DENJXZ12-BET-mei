@@ -925,9 +925,9 @@ export const CouponTab: React.FC<CouponTabProps> = ({
       <div className="max-w-3xl mx-auto px-4 py-12">
         <div className="rounded-3xl bg-[#061329] border border-red-500/40 p-8 text-center space-y-3 text-white">
           <AlertCircle className="w-9 h-9 text-red-400 mx-auto" />
-          <h2 className="text-lg font-black">Source sportive temporairement indisponible</h2>
+          <h2 className="text-lg font-black">Données temporairement indisponibles</h2>
           <p className="text-xs text-slate-300 max-w-md mx-auto leading-relaxed">
-            L’affichage des matchs et des coupons est interrompu automatiquement tant que la source officielle n’est pas rétablie.
+            L’affichage des matchs et des coupons reprendra automatiquement dès le rétablissement de la connexion.
           </p>
         </div>
       </div>
@@ -953,7 +953,7 @@ export const CouponTab: React.FC<CouponTabProps> = ({
         )}
       </AnimatePresence>
 
-      {/* EN-TÊTE PREMIUM NOËL : Bleu Nuit, Bleu Lumineux & Or */}
+      {/* EN-TÊTE PREMIUM : Bleu Nuit, Bleu Lumineux & Or */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#020817] via-[#061329] to-[#0B204A] text-white p-5 sm:p-6 shadow-[0_12px_40px_rgba(2,8,23,0.55)] border border-amber-400/40">
         <div className="absolute -top-20 right-0 w-72 h-72 bg-[#0EA5E9]/20 blur-3xl rounded-full pointer-events-none" />
         <div className="absolute -bottom-16 -left-10 w-56 h-56 bg-amber-400/15 blur-3xl rounded-full pointer-events-none" />
@@ -962,7 +962,7 @@ export const CouponTab: React.FC<CouponTabProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0EA5E9]/20 border border-amber-400/35 text-[11px] font-bold tracking-wider uppercase text-amber-200">
               <Layers className="w-3.5 h-3.5 text-amber-300" />
-              <span>Coupons & Combinés · Spécial Noël</span>
+              <span>Coupons &amp; Combinés du Jour</span>
             </div>
 
             {/* Sélecteur Plateforme : 1xBet ou PariPesa */}

@@ -323,7 +323,7 @@ export const InteractiveCouponGenerator: React.FC<InteractiveCouponGeneratorProp
               <Smartphone className="w-4 h-4" />
             </span>
             <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300">
-              Sélection rapide mobile · Noël
+              Sélection rapide mobile
             </span>
           </div>
           <h3 className="text-lg sm:text-xl font-black text-white mt-1">

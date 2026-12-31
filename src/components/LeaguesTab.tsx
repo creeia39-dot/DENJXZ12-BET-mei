@@ -656,9 +656,9 @@ export const LeaguesTab: React.FC<LeaguesTabProps> = ({
                 <div className="rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 flex items-start gap-2.5 text-xs text-rose-800">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-black block">Erreur de récupération du flux officiel</span>
+                    <span className="font-black block">Erreur lors de la récupération des données</span>
                     <span className="font-medium">
-                      {compDetail.feedDiagnostics.message || 'Source momentanément indisponible.'}
+                      {compDetail.feedDiagnostics.message || 'Données momentanément indisponibles.'}
                     </span>
                   </div>
                 </div>
@@ -721,7 +721,7 @@ export const LeaguesTab: React.FC<LeaguesTabProps> = ({
                       return (
                         <div className="rounded-2xl bg-white border border-slate-200 p-8 text-center text-xs font-semibold text-slate-500">
                           {compDetail.feedDiagnostics?.status === 'ERROR'
-                            ? `Erreur du flux officiel : ${compDetail.feedDiagnostics.message || 'source indisponible'}`
+                            ? `Données indisponibles : ${compDetail.feedDiagnostics.message || 'réessayez dans un instant'}`
                             : compDetail.feedDiagnostics?.message
                             ? compDetail.feedDiagnostics.message
                             : 'Aucun match dans cette section pour le moment.'}
@@ -788,7 +788,7 @@ export const LeaguesTab: React.FC<LeaguesTabProps> = ({
                 <div className="rounded-2xl bg-white border border-slate-200 overflow-hidden">
                   {!compDetail.standingsAvailable || compDetail.standings.length === 0 ? (
                     <div className="p-8 text-center text-xs font-semibold text-slate-500">
-                      Classement indisponible pour cette compétition (donnée non fournie par la source officielle).
+                      Classement indisponible pour cette compétition pour le moment.
                     </div>
                   ) : (
                     <div className="overflow-x-auto">
@@ -892,9 +892,6 @@ export const LeaguesTab: React.FC<LeaguesTabProps> = ({
                       </span>
                     </div>
                   </div>
-                  <p className="text-xs text-slate-500 font-medium">
-                    Source des données : {compDetail.statsSummary.dataSourceLabel}
-                  </p>
                 </div>
               )}
 

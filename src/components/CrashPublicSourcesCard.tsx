@@ -191,8 +191,7 @@ export const CrashPublicSourcesCard: React.FC<CrashPublicSourcesCardProps> = ({
         <div className="rounded-2xl bg-amber-950/40 border border-amber-400/35 px-3 py-2 flex items-start gap-2 text-amber-100">
           <ShieldAlert className="w-3.5 h-3.5 text-amber-300 shrink-0 mt-0.5" />
           <span>
-            <strong>Pas de flux direct 1xBet :</strong> ces statistiques servent de référence externe,
-            séparées de vos multiplicateurs saisis manuellement.
+            <strong>Référence statistique externe :</strong> ces données sont séparées de vos multiplicateurs saisis manuellement.
           </span>
         </div>
       </div>

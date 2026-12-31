@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /api/
 
 Sitemap: https://denjxz12bet-pronostics.com/sitemap.xml

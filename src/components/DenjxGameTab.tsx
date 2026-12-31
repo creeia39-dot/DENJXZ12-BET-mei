@@ -474,15 +474,15 @@ export const DenjxGameTab: React.FC<DenjxGameTabProps> = ({
         </section>
       )}
 
-      {/* Transparence sur les sources 1xBet */}
+      {/* Information sur les statistiques affichées */}
       <div className="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-900/60 flex items-start gap-3">
         <ShieldAlert className="w-5 h-5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
         <div className="space-y-1 text-xs sm:text-sm text-amber-950 dark:text-amber-200/90 leading-relaxed">
           <p className="font-semibold">
-            État vérifié des sources 1xBet (Aviator, Crash, Apple of Fortune)
+            Information sur les jeux Aviator, Crash &amp; Fortune Pomme
           </p>
           <p>
-            1xBet ne fournit aucune API publique officielle pour récupérer en direct les manches d’<strong>Aviator</strong> (géré sur les serveurs privés Spribe), de <strong>Crash</strong> ou de <strong>Fortune Pomme</strong> (1xGames authentifiés par session). Seules les statistiques publiques modélisées CC BY 4.0 (AviatorStats, JetXTracker, SpacemanTracker) et vos historiques enregistrés sont utilisés.
+            Les tirages en direct d’<strong>Aviator</strong>, de <strong>Crash</strong> et de <strong>Fortune Pomme</strong> sont générés côté éditeur et ne disposent d’aucun flux public ouvert en temps réel. Les analyses présentées s’appuient uniquement sur les modèles statistiques probabilistes et vos historiques enregistrés.
           </p>
           {globalNotice && (
             <p className="text-xs opacity-90">{globalNotice}</p>

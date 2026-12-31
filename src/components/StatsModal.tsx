@@ -23,7 +23,6 @@ import { computeDENJXZ12BetPrediction } from '../utils/mathPrediction';
 import { generateRealisticIndividualOdds, generateIndividualRecentForm, generateHeadToHeadHistory } from '../utils/teamAnalytics';
 import {
   formatRealOddDisplay,
-  getOddsSourceLabel,
   hasVerifiedBookmakerOdds,
   UNAVAILABLE_ODD_LABEL,
 } from '../utils/oddsVerifier';
@@ -101,7 +100,6 @@ export const StatsModal: React.FC<StatsModalProps> = ({ match, onClose }) => {
   const logo2 = match.team2Logo || getClubLogo(match.team2);
 
   const hasRealOdds = hasVerifiedBookmakerOdds(match.odds);
-  const oddsSourceLabel = getOddsSourceLabel(match.odds);
   const fallbackOdds = generateRealisticIndividualOdds(match.team1, match.team2, match.league);
   const v1 = match.odds?.v1 || fallbackOdds.v1;
   const vx = match.odds?.vx || fallbackOdds.vx;
@@ -225,13 +223,9 @@ export const StatsModal: React.FC<StatsModalProps> = ({ match, onClose }) => {
           </div>
 
           <div className="mt-2 pt-2 border-t border-slate-200/60 dark:border-sky-800/60 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] font-bold">
-            {hasRealOdds && oddsSourceLabel ? (
-              <span className="text-emerald-700 dark:text-emerald-300">
-                Bookmaker / Source : {oddsSourceLabel}
-              </span>
-            ) : (
+            {!hasRealOdds && (
               <span className="text-slate-500 dark:text-sky-200/65">
-                {UNAVAILABLE_ODD_LABEL} (aucune cote bookmaker vérifiée)
+                {UNAVAILABLE_ODD_LABEL}
               </span>
             )}
             {stats.venue && (

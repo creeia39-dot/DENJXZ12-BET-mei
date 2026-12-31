@@ -15,7 +15,6 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { AppLogo } from './AppLogo';
 import { PWAInstallButton } from './PWAInstallButton';
-import { ChristmasFairyLightsStrip } from './ChristmasAtmosphere';
 
 interface HeaderProps {
   lastUpdated: string | null;
@@ -276,10 +275,8 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Guirlande lumineuse hivernale ultra fine sous le header */}
-      <div className="h-[3px] bg-gradient-to-r from-[#0EA5E9] via-amber-400 to-[#2563EB] opacity-85 relative">
-        <ChristmasFairyLightsStrip className="max-w-6xl mx-auto -mt-[3px]" />
-      </div>
+      {/* Ligne d'accentuation fine sous le header */}
+      <div className="h-[2px] bg-gradient-to-r from-[#0EA5E9] via-amber-400 to-[#2563EB] opacity-80" />
     </header>
   );
 };

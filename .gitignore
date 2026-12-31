@@ -6,3 +6,7 @@ coverage/
 *.log
 .env*
 !.env.example
+.vapid-keys.json
+data/
+_check_*.png
+

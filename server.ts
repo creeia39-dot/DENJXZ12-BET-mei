@@ -5,7 +5,26 @@ import crypto from "crypto";
 import dotenv from "dotenv";
 import { createServer as createViteServer } from "vite";
 import { MatchData, TelegramScheduleSlotKey, GeneratedCoupon } from "./src/types";
-import { ADMIN_EMAIL } from "./src/server/adminConfig";
+import {
+  ADMIN_EMAIL,
+  OWNER_ACCOUNT_ID,
+  getConfiguredOwnerSecurityPin,
+  isOwnerAccount,
+  isOwnerId,
+} from "./src/server/adminConfig";
+import {
+  recordSecurityAudit,
+  getSecurityAuditLogs,
+  getSecurityAuditStats,
+  getOwnerSecuritySettings,
+  updateOwnerSecuritySettings,
+  createOwnerStepUpToken,
+  verifyOwnerStepUpToken,
+  extractClientIp,
+  isRateLimited,
+  recordFailedAttempt,
+  clearFailedAttempts,
+} from "./src/server/securityAuditManager";
 import {
   getDenjxGameOverview,
   getDenjxGameModuleDetail,
@@ -182,7 +201,12 @@ import {
   restoreUserSession,
   isUserDeletedByAdmin,
   getUserFavoriteLeagues,
-  updateUserFavoriteLeagues
+  updateUserFavoriteLeagues,
+  getUserTokenVersion,
+  isUserPasswordScryptHashed,
+  verifyUserPassword,
+  updateUserPassword,
+  incrementUserTokenVersion,
 } from "./src/server/userManager";
 import {
   sanitizeMessageText,
@@ -441,8 +465,68 @@ app.use((req, res, next) => {
     req.path.startsWith("/api/admin/source/");
   const timeoutLimitMs = isLongRoute ? 55000 : 28000;
 
+  // Filet anti-ERR_HTTP_HEADERS_SENT : neutralise proprement les écritures tardives
+  // si le garde-fou 504 ou une réponse précédente a déjà envoyé les en-têtes.
+  let timedOut = false;
+  const origSetHeader = res.setHeader.bind(res);
+  const origSet = res.set.bind(res);
+  const origHeader = res.header.bind(res);
+  const origStatus = res.status.bind(res);
+  const origJson = res.json.bind(res);
+  const origSend = res.send.bind(res);
+  const origSendFile = res.sendFile.bind(res);
+  const origRedirect = res.redirect.bind(res);
+  const origEnd = res.end.bind(res);
+
+  const isLocked = () => timedOut || res.headersSent || res.writableEnded;
+
+  res.setHeader = ((name: string, value: number | string | readonly string[]) => {
+    if (isLocked()) return res;
+    return origSetHeader(name, value);
+  }) as typeof res.setHeader;
+
+  res.set = ((...args: any[]) => {
+    if (isLocked()) return res;
+    return (origSet as any)(...args);
+  }) as typeof res.set;
+
+  res.header = ((...args: any[]) => {
+    if (isLocked()) return res;
+    return (origHeader as any)(...args);
+  }) as typeof res.header;
+
+  res.status = ((code: number) => {
+    if (isLocked()) return res;
+    return origStatus(code);
+  }) as typeof res.status;
+
+  res.json = ((body?: any) => {
+    if (isLocked()) return res;
+    return origJson(body);
+  }) as typeof res.json;
+
+  res.send = ((body?: any) => {
+    if (isLocked()) return res;
+    return origSend(body);
+  }) as typeof res.send;
+
+  res.sendFile = ((...args: any[]) => {
+    if (isLocked()) return;
+    return (origSendFile as any)(...args);
+  }) as typeof res.sendFile;
+
+  res.redirect = ((...args: any[]) => {
+    if (isLocked()) return;
+    return (origRedirect as any)(...args);
+  }) as typeof res.redirect;
+
+  res.end = ((...args: any[]) => {
+    if (timedOut || res.writableEnded) return res;
+    return (origEnd as any)(...args);
+  }) as typeof res.end;
+
   const guardTimer = setTimeout(() => {
-    if (!res.headersSent) {
+    if (!res.headersSent && !res.writableEnded) {
       recordHttpRequest({
         method: req.method,
         path: req.path,
@@ -450,11 +534,13 @@ app.use((req, res, next) => {
         durationMs: Date.now() - startMs,
       });
       recorded = true;
-      res.status(504).json({
+      origStatus(504);
+      origJson({
         success: false,
         errorCode: "GATEWAY_TIMEOUT",
         error: "Délai de réponse dépassé côté serveur. Veuillez réessayer dans un instant.",
       });
+      timedOut = true;
     }
   }, timeoutLimitMs);
 
@@ -496,11 +582,13 @@ const SESSION_SECRET =
     .update(`${FOOTBALL_DATA_API_KEY}::denjxz12-bet-persistent-session-v1`)
     .digest("hex");
 
-function createSessionToken(user: { id: string; email: string }): string {
+function createSessionToken(user: { id: string; email: string; tokenVersion?: number }): string {
+  const tv = Number(user.tokenVersion || getUserTokenVersion(user.id) || 1);
   const payload = Buffer.from(
     JSON.stringify({
       userId: user.id,
       email: (user.email || "").trim().toLowerCase(),
+      tv,
       iat: Date.now(),
     })
   ).toString("base64url");
@@ -508,7 +596,9 @@ function createSessionToken(user: { id: string; email: string }): string {
   return `${payload}.${sig}`;
 }
 
-function verifySessionToken(token: string | undefined): { userId: string; email: string } | null {
+function verifySessionToken(
+  token: string | undefined
+): { userId: string; email: string; tv: number | null } | null {
   if (!token || typeof token !== "string" || !token.includes(".")) return null;
   const parts = token.split(".");
   if (parts.length !== 2) return null;
@@ -521,14 +611,28 @@ function verifySessionToken(token: string | undefined): { userId: string; email:
       return null;
     }
     const decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-    if (!decoded?.userId && !decoded?.email) return null;
+    if (!decoded?.userId) return null;
     return {
       userId: String(decoded.userId || ""),
       email: String(decoded.email || "").trim().toLowerCase(),
+      tv: decoded.tv !== undefined && Number.isFinite(Number(decoded.tv)) ? Number(decoded.tv) : null,
     };
   } catch {
     return null;
   }
+}
+
+function auditReq(
+  req: express.Request,
+  input: Omit<Parameters<typeof recordSecurityAudit>[0], "ip" | "userAgent" | "route" | "method">
+) {
+  recordSecurityAudit({
+    ...input,
+    route: req.path,
+    method: req.method,
+    ip: extractClientIp(req.headers as Record<string, unknown>, req.socket?.remoteAddress),
+    userAgent: typeof req.headers["user-agent"] === "string" ? req.headers["user-agent"] : undefined,
+  });
 }
 
 function parseCookies(cookieHeader: string | undefined): Record<string, string> {
@@ -605,21 +709,25 @@ function clearSessionCookie(req: express.Request, res: express.Response): void {
 }
 
 /**
- * Résout l'utilisateur authentifié depuis le cookie HttpOnly signé ou le header Bearer / X-Session-Token.
+ * Résout l'utilisateur authentifié strictement par identifiant de compte serveur
+ * depuis le cookie HttpOnly signé ou le header Bearer / X-Session-Token.
+ * Vérifie aussi la version de session (tokenVersion) pour supporter la révocation instantanée.
  */
 function resolveAuthenticatedUser(req: express.Request) {
   const tokenData = verifySessionToken(extractSessionTokenFromReq(req));
-  if (!tokenData) return null;
-  const user =
-    (tokenData.userId ? getUserById(tokenData.userId) : null) ||
-    (tokenData.email ? getUserByEmail(tokenData.email) : null);
+  if (!tokenData || !tokenData.userId) return null;
+  const user = getUserById(tokenData.userId);
+  if (!user) return null;
+  if (tokenData.tv !== null && Number(user.tokenVersion || 1) !== tokenData.tv) {
+    return null;
+  }
   return user;
 }
 
 /**
  * Middleware strict anti-contournement :
  * Bloque tout accès direct aux pronostics Football Réel et Jeux Virtuels FIFA
- * si l'utilisateur n'est pas membre VIP actif (ou administrateur).
+ * si l'utilisateur n'est pas membre VIP actif (ou propriétaire unique).
  */
 function requireVipMiddleware(req: express.Request, res: express.Response, next: express.NextFunction) {
   const user = resolveAuthenticatedUser(req);
@@ -654,34 +762,98 @@ function requireVipMiddleware(req: express.Request, res: express.Response, next:
 }
 
 /**
- * Middleware administrateur strict pour les routes sensibles de configuration.
+ * Middleware PROPRIÉTAIRE UNIQUE (OWNER) :
+ * Seul le compte dont l'identifiant serveur immuable correspond à OWNER_ACCOUNT_ID
+ * ET dont le rôle serveur est strictement 'OWNER' est autorisé.
+ * Tout autre compte (utilisateur ou administrateur secondaire) est bloqué et journalisé.
  */
-function requireAdminMiddleware(req: express.Request, res: express.Response, next: express.NextFunction) {
+function requireOwnerMiddleware(req: express.Request, res: express.Response, next: express.NextFunction) {
   const user = resolveAuthenticatedUser(req);
   if (!user) {
+    auditReq(req, {
+      action: "UNAUTHORIZED_OWNER_ACCESS",
+      severity: "warning",
+      actorId: null,
+      actorRole: null,
+      summary: `Accès propriétaire refusé (non authentifié) sur ${req.method} ${req.path}`,
+    });
     return res.status(401).json({
       success: false,
-      error: "Authentification administrateur requise.",
+      error: "Authentification propriétaire requise.",
     });
   }
-  const roleUpper = String(user.role || "").toUpperCase();
-  const isAdminUser =
-    roleUpper === "ADMIN" ||
-    roleUpper === "SUPER_ADMIN" ||
-    (user.email || "").trim().toLowerCase() === ADMIN_EMAIL.trim().toLowerCase();
 
-  if (!isAdminUser) {
+  if (!isOwnerAccount(user)) {
+    auditReq(req, {
+      action: "UNAUTHORIZED_OWNER_ACCESS",
+      severity: "critical",
+      actorId: user.id,
+      actorRole: user.role,
+      summary: `Tentative d'accès non autorisé à une ressource propriétaire par ${user.id} (${user.role})`,
+    });
     return res.status(403).json({
       success: false,
-      error: "Accès réservé à l'administrateur.",
+      error: "Accès strictement réservé au propriétaire unique de DENJXZ12 BET.",
     });
   }
 
+  (req as any).authUser = user;
+  (req as any).user = user;
+  next();
+}
+
+// Alias conservé pour toutes les routes sensibles existantes : elles exigent désormais strictement le rôle OWNER unique.
+const requireAdminMiddleware = requireOwnerMiddleware;
+
+/**
+ * Vérification d'authentification renforcée (Step-Up) du propriétaire pour les actions sensibles.
+ */
+function hasValidOwnerStepUp(req: express.Request, ownerUser: { id: string; tokenVersion?: number }): {
+  ok: boolean;
+  expiresAt?: string;
+} {
+  const settings = getOwnerSecuritySettings();
+  if (!settings.requireStepUpForSensitiveActions) {
+    return { ok: true };
+  }
+  const rawToken =
+    typeof req.headers["x-owner-stepup-token"] === "string"
+      ? req.headers["x-owner-stepup-token"].trim()
+      : undefined;
+  const check = verifyOwnerStepUpToken(
+    SESSION_SECRET,
+    rawToken,
+    ownerUser.id,
+    Number(ownerUser.tokenVersion || 1)
+  );
+  return { ok: check.valid, expiresAt: check.expiresAt };
+}
+
+function requireOwnerStepUpMiddleware(
+  req: express.Request,
+  res: express.Response,
+  next: express.NextFunction
+) {
+  const user = resolveAuthenticatedUser(req);
+  if (!user || !isOwnerAccount(user)) {
+    return res.status(403).json({
+      success: false,
+      error: "Accès strictement réservé au propriétaire unique.",
+    });
+  }
+  const check = hasValidOwnerStepUp(req, user);
+  if (!check.ok) {
+    return res.status(403).json({
+      success: false,
+      stepUpRequired: true,
+      error: "Authentification renforcée requise : confirmez votre mot de passe propriétaire pour exécuter cette action sensible.",
+    });
+  }
   next();
 }
 
 /**
- * Middleware d'authentification utilisateur actif (utilisé par le module SEGA Football).
+ * Middleware d'authentification utilisateur actif (utilisateur normal ou propriétaire).
  */
 function requireAuthMiddleware(req: express.Request, res: express.Response, next: express.NextFunction) {
   const user = resolveAuthenticatedUser(req);
@@ -691,18 +863,14 @@ function requireAuthMiddleware(req: express.Request, res: express.Response, next
       error: "Connexion requise pour accéder à cette fonctionnalité.",
     });
   }
-  const roleUpper = String(user.role || "").toUpperCase();
-  const isAdminUser =
-    roleUpper === "ADMIN" ||
-    roleUpper === "SUPER_ADMIN" ||
-    (user.email || "").trim().toLowerCase() === ADMIN_EMAIL.trim().toLowerCase();
 
-  if (!isAdminUser && user.status === "SUSPENDED") {
+  if (!isOwnerAccount(user) && user.status === "SUSPENDED") {
     return res.status(403).json({
       success: false,
-      error: "Compte suspendu par l'administrateur.",
+      error: "Compte suspendu par le propriétaire.",
     });
   }
+  (req as any).authUser = user;
   next();
 }
 
@@ -1625,16 +1793,10 @@ app.get("/api/matches", requireAuthMiddleware, async (req, res) => {
   });
 });
 
-// État de santé de la source (détails internes réservés strictement à l'administrateur)
+// État de santé de la source (détails internes réservés strictement au propriétaire unique)
 app.get("/api/source/health", requireAuthMiddleware, (req, res) => {
   const user = resolveAuthenticatedUser(req);
-  const roleUpper = String(user?.role || "").toUpperCase();
-  const isAdminUser =
-    roleUpper === "ADMIN" ||
-    roleUpper === "SUPER_ADMIN" ||
-    (user?.email || "").trim().toLowerCase() === ADMIN_EMAIL.trim().toLowerCase();
-
-  if (!isAdminUser) {
+  if (!isOwnerAccount(user)) {
     return res.json({
       success: true,
       sourceAvailable: lastSourceAvailable,
@@ -3373,52 +3535,87 @@ app.get("/api/admin/backtest-matches", requireAdminMiddleware, async (req, res) 
 // ROUTES AUTHENTIFICATION & UTILISATEURS
 // ==========================================
 
-// Inscription Email / Mot de passe (Compte créé avec statut PENDING + Session persistante)
+// Inscription Email / Mot de passe (rôle strictement 'user', refuse la prise de contrôle d'un compte existant)
 app.post("/api/auth/register", (req, res) => {
   try {
-    const { email, password, name, phone } = req.body;
+    const { email, password, name, phone } = req.body || {};
     if (!email || !password) {
-      return res.status(400).json({ error: "Email et mot de passe requis." });
+      return res.status(400).json({ success: false, error: "Email et mot de passe requis." });
     }
-    const existedBefore = Boolean(getUserByEmail(email));
-    const user = registerUser(email, password, name, phone);
-    if (!existedBefore) {
-      grantWelcomeBonusOnSignup(user);
-      void sendWelcomeBonusPushNotification(user.id).catch(() => {});
+    const cleanEmail = String(email).trim().toLowerCase();
+    const bucket = `reg:${extractClientIp(req.headers as Record<string, unknown>, req.socket?.remoteAddress)}:${cleanEmail}`;
+    if (isRateLimited(bucket)) {
+      return res.status(429).json({ success: false, error: "Trop de tentatives. Veuillez réessayer plus tard." });
     }
+    const user = registerUser(cleanEmail, String(password), String(name || ""), phone);
+    grantWelcomeBonusOnSignup(user);
+    void sendWelcomeBonusPushNotification(user.id).catch(() => {});
     const sessionToken = createSessionToken(user);
     setSessionCookie(req, res, sessionToken);
-    return res.json({ success: true, user, sessionToken, welcomeBonusGranted: !existedBefore });
+    return res.json({ success: true, user, sessionToken, welcomeBonusGranted: true });
   } catch (err: any) {
+    const cleanEmail = String(req.body?.email || "").trim().toLowerCase();
+    const bucket = `reg:${extractClientIp(req.headers as Record<string, unknown>, req.socket?.remoteAddress)}:${cleanEmail}`;
+    recordFailedAttempt(bucket);
     return res.status(400).json({ success: false, error: err.message });
   }
 });
 
-// Connexion Email / Mot de passe (Session persistante 1 an)
+// Connexion Email / Mot de passe avec vérification stricte scrypt + protection anti-brute-force
 app.post("/api/auth/login", (req, res) => {
+  const cleanEmail = String(req.body?.email || "").trim().toLowerCase();
+  const bucket = `login:${extractClientIp(req.headers as Record<string, unknown>, req.socket?.remoteAddress)}:${cleanEmail}`;
+  if (isRateLimited(bucket)) {
+    return res.status(429).json({
+      success: false,
+      error: "Trop de tentatives échouées. Veuillez patienter quelques minutes.",
+    });
+  }
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
     if (!email || !password) {
-      return res.status(400).json({ error: "Email et mot de passe requis." });
+      return res.status(400).json({ success: false, error: "Email et mot de passe requis." });
     }
-    const user = loginUser(email, password);
+    const user = loginUser(String(email), String(password));
+    clearFailedAttempts(bucket);
+    if (isOwnerAccount(user)) {
+      auditReq(req, {
+        action: "OWNER_LOGIN_OK",
+        severity: "info",
+        actorId: user.id,
+        actorRole: user.role,
+        summary: "Connexion réussie du propriétaire unique.",
+      });
+    }
     const sessionToken = createSessionToken(user);
     setSessionCookie(req, res, sessionToken);
     return res.json({ success: true, user, sessionToken });
   } catch (err: any) {
+    recordFailedAttempt(bucket);
+    const maybeUser = getUserByEmail(cleanEmail);
+    if (maybeUser && isOwnerId(maybeUser.id)) {
+      auditReq(req, {
+        action: "OWNER_LOGIN_FAILED",
+        severity: "critical",
+        actorId: maybeUser.id,
+        actorRole: null,
+        summary: "Tentative de connexion échouée sur le compte propriétaire unique.",
+      });
+    }
     return res.status(401).json({ success: false, error: err.message });
   }
 });
 
-// Connexion / Inscription rapide avec Google (Session persistante 1 an)
+// Connexion rapide Google (refuse strictement de se substituer au propriétaire ou à un compte protégé par mot de passe)
 app.post("/api/auth/google", (req, res) => {
   try {
-    const { email, name, avatarUrl } = req.body;
+    const { email, name, avatarUrl } = req.body || {};
     if (!email) {
-      return res.status(400).json({ error: "Compte Google non valide." });
+      return res.status(400).json({ success: false, error: "Compte Google non valide." });
     }
-    const existedBefore = Boolean(getUserByEmail(email));
-    const user = loginWithGoogle(email, name, avatarUrl);
+    const cleanEmail = String(email).trim().toLowerCase();
+    const existedBefore = Boolean(getUserByEmail(cleanEmail));
+    const user = loginWithGoogle(cleanEmail, String(name || ""), avatarUrl);
     if (!existedBefore) {
       grantWelcomeBonusOnSignup(user);
       void sendWelcomeBonusPushNotification(user.id).catch(() => {});
@@ -3427,17 +3624,30 @@ app.post("/api/auth/google", (req, res) => {
     setSessionCookie(req, res, sessionToken);
     return res.json({ success: true, user, sessionToken, welcomeBonusGranted: !existedBefore });
   } catch (err: any) {
-    return res.status(500).json({ success: false, error: err.message });
+    const cleanEmail = String(req.body?.email || "").trim().toLowerCase();
+    const maybeOwner = getUserByEmail(cleanEmail);
+    if (maybeOwner && isOwnerId(maybeOwner.id)) {
+      auditReq(req, {
+        action: "SPOOF_ATTEMPT_BLOCKED",
+        severity: "critical",
+        actorId: null,
+        actorRole: null,
+        targetType: "owner_account",
+        targetId: maybeOwner.id,
+        summary: "Tentative bloquée de contournement de mot de passe via connexion rapide sur le compte propriétaire.",
+      });
+      return res.status(403).json({ success: false, error: err.message });
+    }
+    return res.status(403).json({ success: false, error: err.message });
   }
 });
 
-// Déconnexion volontaire : Termine la session et supprime le cookie SANS JAMAIS supprimer le compte
+// Déconnexion volontaire : agit strictement sur le compte authentifié par jeton signé
 app.post("/api/auth/logout", (req, res) => {
   try {
-    const tokenData = verifySessionToken(extractSessionTokenFromReq(req));
-    const userId = req.body?.userId || tokenData?.userId;
-    if (userId) {
-      logoutUser(userId);
+    const authUser = resolveAuthenticatedUser(req);
+    if (authUser) {
+      logoutUser(authUser.id);
     }
     clearSessionCookie(req, res);
     return res.json({ success: true, message: "Session terminée avec succès." });
@@ -3446,13 +3656,12 @@ app.post("/api/auth/logout", (req, res) => {
   }
 });
 
-// Signal de présence en direct (Heartbeat / Keepalive)
+// Signal de présence en direct : agit strictement sur le compte authentifié par jeton signé
 app.post("/api/auth/heartbeat", (req, res) => {
   try {
-    const tokenData = verifySessionToken(extractSessionTokenFromReq(req));
-    const userId = req.body?.userId || tokenData?.userId;
-    if (userId) {
-      setUserOnline(userId, true);
+    const authUser = resolveAuthenticatedUser(req);
+    if (authUser) {
+      setUserOnline(authUser.id, true);
     }
     return res.json({ success: true });
   } catch (err: any) {
@@ -3460,27 +3669,52 @@ app.post("/api/auth/heartbeat", (req, res) => {
   }
 });
 
-// Vérifier & restaurer la session actuelle via cookie HttpOnly, Bearer token, userId ou email
+// Vérifier la session actuelle STRICTEMENT à partir du cookie HttpOnly ou Bearer signé.
+// Ignore totalement tout paramètre ?userId= ou ?email= falsifiable.
 app.get("/api/auth/me", (req, res) => {
   const tokenData = verifySessionToken(extractSessionTokenFromReq(req));
   const queryUserId = typeof req.query.userId === "string" ? req.query.userId.trim() : "";
-  const queryEmail = typeof req.query.email === "string" ? req.query.email.trim().toLowerCase() : "";
-
-  const lookupId = queryUserId || tokenData?.userId || "";
-  const lookupEmail = queryEmail || tokenData?.email || "";
-
-  if (!lookupId && !lookupEmail) {
+  if (!tokenData || !tokenData.userId) {
+    if (queryUserId && isOwnerId(queryUserId)) {
+      auditReq(req, {
+        action: "SPOOF_ATTEMPT_BLOCKED",
+        severity: "critical",
+        actorId: null,
+        actorRole: null,
+        targetId: queryUserId,
+        summary: "Tentative non authentifiée de usurpation via /api/auth/me?userId= bloquée.",
+      });
+    }
     return res.status(401).json({ success: false, error: "Aucune session active." });
   }
 
-  let user = (lookupId ? getUserById(lookupId) : null) || (lookupEmail ? getUserByEmail(lookupEmail) : null);
+  if (queryUserId && queryUserId !== tokenData.userId) {
+    auditReq(req, {
+      action: "SPOOF_ATTEMPT_BLOCKED",
+      severity: "warning",
+      actorId: tokenData.userId,
+      actorRole: null,
+      targetId: queryUserId,
+      summary: "Paramètre userId discordant ignoré sur /api/auth/me.",
+    });
+  }
 
+  const user = getUserById(tokenData.userId);
   if (!user) {
-    const deletedByAdmin = isUserDeletedByAdmin(lookupId, lookupEmail);
+    const deletedByAdmin = isUserDeletedByAdmin(tokenData.userId, tokenData.email);
+    clearSessionCookie(req, res);
     return res.status(404).json({
       success: false,
       deletedByAdmin,
       error: "Utilisateur non trouvé.",
+    });
+  }
+
+  if (tokenData.tv !== null && Number(user.tokenVersion || 1) !== tokenData.tv) {
+    clearSessionCookie(req, res);
+    return res.status(401).json({
+      success: false,
+      error: "Session expirée ou révoquée. Veuillez vous reconnecter.",
     });
   }
 
@@ -3491,32 +3725,36 @@ app.get("/api/auth/me", (req, res) => {
   return res.json({ success: true, user: freshUser, sessionToken });
 });
 
-// Restauration sécurisée de session persistée côté client (préserve profil, solde et données si redémarrage serveur)
+// Restauration sécurisée : exige un jeton signé valide côté serveur.
+// Ne fait jamais confiance aux données de profil ou de rôle envoyées par le client.
 app.post("/api/auth/restore", (req, res) => {
   try {
-    const { user: clientSnapshot, sessionToken: bodyToken } = req.body || {};
+    const { sessionToken: bodyToken } = req.body || {};
     const tokenData = verifySessionToken(bodyToken || extractSessionTokenFromReq(req));
-
-    const snapshot = {
-      ...(clientSnapshot || {}),
-      id: clientSnapshot?.id || tokenData?.userId,
-      email: clientSnapshot?.email || tokenData?.email,
-    };
-
-    if (!snapshot.id && !snapshot.email) {
-      return res.status(400).json({ success: false, error: "Données de session manquantes." });
+    if (!tokenData || !tokenData.userId) {
+      return res.status(401).json({ success: false, error: "Jeton de session invalide ou manquant." });
     }
 
-    if (isUserDeletedByAdmin(snapshot.id, snapshot.email)) {
+    const existing = getUserById(tokenData.userId);
+    if (!existing) {
+      const deletedByAdmin = isUserDeletedByAdmin(tokenData.userId, tokenData.email);
       clearSessionCookie(req, res);
       return res.status(404).json({
         success: false,
-        deletedByAdmin: true,
-        error: "Compte supprimé par l'administrateur.",
+        deletedByAdmin,
+        error: "Compte introuvable ou supprimé.",
       });
     }
 
-    const restored = restoreUserSession(snapshot);
+    if (tokenData.tv !== null && Number(existing.tokenVersion || 1) !== tokenData.tv) {
+      clearSessionCookie(req, res);
+      return res.status(401).json({
+        success: false,
+        error: "Session révoquée. Veuillez vous reconnecter.",
+      });
+    }
+
+    const restored = restoreUserSession(tokenData.userId);
     if (!restored) {
       return res.status(404).json({ success: false, error: "Impossible de restaurer la session." });
     }
@@ -3529,14 +3767,15 @@ app.post("/api/auth/restore", (req, res) => {
   }
 });
 
-// Débiter une pièce d'analyse lors d'une utilisation de l'algorithme sur un match
-app.post("/api/user/consume-coin", (req, res) => {
+// Débiter une pièce d'analyse strictement sur le compte authentifié
+app.post("/api/user/consume-coin", requireAuthMiddleware, (req, res) => {
   try {
-    const { userId, matchId } = req.body;
-    if (!userId) {
-      return res.status(400).json({ error: "userId requis." });
+    const authUser = resolveAuthenticatedUser(req);
+    if (!authUser) {
+      return res.status(401).json({ success: false, error: "Authentification requise." });
     }
-    const result = consumeCoin(userId, matchId);
+    const { matchId } = req.body || {};
+    const result = consumeCoin(authUser.id, matchId);
     return res.json({ success: true, ...result });
   } catch (err: any) {
     return res.status(403).json({ success: false, error: err.message });
@@ -3544,11 +3783,11 @@ app.post("/api/user/consume-coin", (req, res) => {
 });
 
 // ==========================================
-// ROUTES ADMINISTRATEUR (GESTION & APPROBATION)
+// ROUTES PROPRIÉTAIRE UNIQUE (OWNER EXCLUSIF)
 // ==========================================
 
-// Liste de tous les utilisateurs pour l'administrateur
-app.get("/api/admin/users", requireAdminMiddleware, (req, res) => {
+// Liste de tous les utilisateurs (réservé au propriétaire unique)
+app.get("/api/admin/users", requireOwnerMiddleware, (req, res) => {
   try {
     const users = getAllUsers();
     const vipCount = users.filter((u) => evaluateVipAccess(u).isVipActive).length;
@@ -3559,22 +3798,33 @@ app.get("/api/admin/users", requireAdminMiddleware, (req, res) => {
 });
 
 // Modifier le statut d'un compte (ACTIVE / SUSPENDED / PENDING)
-app.post("/api/admin/users/:id/status", requireAdminMiddleware, (req, res) => {
+app.post("/api/admin/users/:id/status", requireOwnerMiddleware, (req, res) => {
   try {
-    const { status } = req.body;
-    if (!['PENDING', 'ACTIVE', 'SUSPENDED'].includes(status)) {
+    const owner = (req as any).authUser;
+    const { status } = req.body || {};
+    if (!["PENDING", "ACTIVE", "SUSPENDED"].includes(status)) {
       return res.status(400).json({ error: "Statut invalide." });
     }
     const user = updateUserStatus(req.params.id, status);
+    auditReq(req, {
+      action: "USER_STATUS_CHANGED",
+      severity: status === "SUSPENDED" ? "warning" : "info",
+      actorId: owner.id,
+      actorRole: owner.role,
+      targetType: "user",
+      targetId: req.params.id,
+      summary: `Statut du compte ${req.params.id} modifié en ${status}`,
+    });
     return res.json({ success: true, user });
   } catch (err: any) {
     return res.status(400).json({ success: false, error: err.message });
   }
 });
 
-// Activer / Désactiver l'accès VIP unifié (Football Réel + Jeux Virtuels FIFA) et gérer sa date d'expiration
-app.post("/api/admin/users/:id/vip", requireAdminMiddleware, (req, res) => {
+// Activer / Désactiver l'accès VIP unifié (Football Réel + Jeux Virtuels FIFA)
+app.post("/api/admin/users/:id/vip", requireOwnerMiddleware, (req, res) => {
   try {
+    const owner = (req as any).authUser;
     const { isVip, durationDays, vipExpiresAt, vipPlan } = req.body || {};
     if (typeof isVip !== "boolean") {
       return res.status(400).json({ success: false, error: "Le paramètre isVip (booléen) est requis." });
@@ -3585,6 +3835,15 @@ app.post("/api/admin/users/:id/vip", requireAdminMiddleware, (req, res) => {
       vipExpiresAt,
       vipPlan,
     });
+    auditReq(req, {
+      action: "USER_VIP_CHANGED",
+      severity: "info",
+      actorId: owner.id,
+      actorRole: owner.role,
+      targetType: "user",
+      targetId: req.params.id,
+      summary: `VIP ${isVip ? "activé" : "désactivé"} pour ${req.params.id}`,
+    });
     return res.json({ success: true, user });
   } catch (err: any) {
     return res.status(400).json({ success: false, error: err.message });
@@ -3592,19 +3851,30 @@ app.post("/api/admin/users/:id/vip", requireAdminMiddleware, (req, res) => {
 });
 
 // Attribuer des pièces ou activer l'illimité après réception du paiement WhatsApp
-app.post("/api/admin/users/:id/coins", requireAdminMiddleware, (req, res) => {
+app.post("/api/admin/users/:id/coins", requireOwnerMiddleware, (req, res) => {
   try {
-    const { coins = 0, isUnlimited = false, planPurchased } = req.body;
+    const owner = (req as any).authUser;
+    const { coins = 0, isUnlimited = false, planPurchased } = req.body || {};
     const user = updateUserCoins(req.params.id, Number(coins), Boolean(isUnlimited), planPurchased);
+    auditReq(req, {
+      action: "USER_COINS_CHANGED",
+      severity: "info",
+      actorId: owner.id,
+      actorRole: owner.role,
+      targetType: "user",
+      targetId: req.params.id,
+      summary: `Solde pièces mis à jour pour ${req.params.id} (${isUnlimited ? "Illimité" : coins})`,
+    });
     return res.json({ success: true, user });
   } catch (err: any) {
     return res.status(400).json({ success: false, error: err.message });
   }
 });
 
-// Créer manuellement un utilisateur depuis le panneau d'administration
-app.post("/api/admin/users/create", requireAdminMiddleware, (req, res) => {
+// Créer manuellement un utilisateur depuis le tableau de bord propriétaire
+app.post("/api/admin/users/create", requireOwnerMiddleware, (req, res) => {
   try {
+    const owner = (req as any).authUser;
     const {
       email,
       name,
@@ -3616,11 +3886,12 @@ app.post("/api/admin/users/create", requireAdminMiddleware, (req, res) => {
       durationDays,
       vipExpiresAt,
       vipPlan,
-    } = req.body;
+    } = req.body || {};
     if (!email) {
       return res.status(400).json({ success: false, error: "Email requis." });
     }
-    let user = registerUser(email, "default123", name || "Utilisateur", phone);
+    const tempPassword = crypto.randomBytes(9).toString("base64url");
+    let user = registerUser(email, tempPassword, name || "Utilisateur", phone, { allowExistingReturn: false });
     if (isVip || isUnlimited) {
       user = setUserVipAccess(user.id, {
         isVip: true,
@@ -3634,44 +3905,77 @@ app.post("/api/admin/users/create", requireAdminMiddleware, (req, res) => {
     if (initialStatus && ["PENDING", "ACTIVE", "SUSPENDED"].includes(initialStatus)) {
       user = updateUserStatus(user.id, initialStatus);
     }
+    auditReq(req, {
+      action: "USER_CREATED",
+      severity: "info",
+      actorId: owner.id,
+      actorRole: owner.role,
+      targetType: "user",
+      targetId: user.id,
+      summary: `Création manuelle d'un compte membre (${user.id})`,
+    });
     return res.json({ success: true, user });
   } catch (err: any) {
     return res.status(400).json({ success: false, error: err.message });
   }
 });
 
-app.delete("/api/admin/users/:id", requireAdminMiddleware, (req, res) => {
+app.delete("/api/admin/users/:id", requireOwnerMiddleware, requireOwnerStepUpMiddleware, (req, res) => {
   try {
+    const owner = (req as any).authUser;
     const ok = deleteUser(req.params.id);
+    auditReq(req, {
+      action: "USER_DELETED",
+      severity: "critical",
+      actorId: owner.id,
+      actorRole: owner.role,
+      targetType: "user",
+      targetId: req.params.id,
+      summary: `Suppression du compte ${req.params.id} (résultat: ${ok ? "ok" : "absent"})`,
+    });
     return res.json({ success: ok });
   } catch (err: any) {
     return res.status(400).json({ success: false, error: err.message });
   }
 });
 
-// Purger tous les comptes de test pour que seuls les vrais utilisateurs apparaissent
-app.delete("/api/admin/users-test-purge", requireAdminMiddleware, (req, res) => {
+// Purger tous les comptes de test (action sensible : authentification renforcée requise)
+app.delete("/api/admin/users-test-purge", requireOwnerMiddleware, requireOwnerStepUpMiddleware, (req, res) => {
   try {
+    const owner = (req as any).authUser;
     const result = purgeTestAccounts();
+    auditReq(req, {
+      action: "TEST_ACCOUNTS_PURGED",
+      severity: "warning",
+      actorId: owner.id,
+      actorRole: owner.role,
+      summary: `Purge des comptes de test (${result.deletedCount} supprimé(s))`,
+    });
     return res.json({ success: true, ...result });
   } catch (err: any) {
     return res.status(500).json({ success: false, error: err.message });
   }
 });
 
-// Mettre à jour le profil de l'utilisateur (nom, avatar/photo, téléphone)
+// Mettre à jour le profil de l'utilisateur (nom, avatar/photo, téléphone) — jamais le rôle !
 app.post("/api/user/profile", requireAuthMiddleware, (req, res) => {
   try {
     const authUser = resolveAuthenticatedUser(req);
     if (!authUser) {
       return res.status(401).json({ success: false, error: "Authentification requise." });
     }
-    const { userId, name, phoneOrWhatsApp, avatarUrl } = req.body || {};
+    const { userId, name, phoneOrWhatsApp, avatarUrl, role: attemptedRole } = req.body || {};
+    if (attemptedRole !== undefined && !isOwnerAccount(authUser)) {
+      auditReq(req, {
+        action: "SPOOF_ATTEMPT_BLOCKED",
+        severity: "critical",
+        actorId: authUser.id,
+        actorRole: authUser.role,
+        summary: `Tentative de modification de rôle via /api/user/profile bloquée.`,
+      });
+    }
     const targetId = String(userId || authUser.id);
-    const isAdminUser =
-      String(authUser.role || "").toUpperCase() === "ADMIN" ||
-      (authUser.email || "").trim().toLowerCase() === ADMIN_EMAIL.trim().toLowerCase();
-    if (targetId !== authUser.id && !isAdminUser) {
+    if (targetId !== authUser.id && !isOwnerAccount(authUser)) {
       return res.status(403).json({ success: false, error: "Modification non autorisée sur un autre profil." });
     }
     let validatedAvatarUrl: string | undefined = undefined;
@@ -4226,7 +4530,7 @@ const ALLOWED_PUSH_CATEGORIES = new Set<PushNotificationCategory>([
   "WELCOME_BONUS",
 ]);
 
-app.post("/api/admin/push/broadcast", requireAdminMiddleware, async (req, res) => {
+app.post("/api/admin/push/broadcast", requireOwnerMiddleware, requireOwnerStepUpMiddleware, async (req, res) => {
   try {
     const authUser = (req as any).authUser;
     const title = typeof req.body?.title === "string" ? req.body.title.trim().slice(0, 120) : "";
@@ -4249,7 +4553,15 @@ app.post("/api/admin/push/broadcast", requireAdminMiddleware, async (req, res) =
       matchId,
       soundEnabled,
       vibrationEnabled,
-      sentBy: authUser?.email || "Admin",
+      sentBy: authUser?.name || "Propriétaire",
+    });
+
+    auditReq(req, {
+      action: "PUSH_BROADCAST_SENT",
+      severity: "warning",
+      actorId: authUser?.id,
+      actorRole: authUser?.role,
+      summary: `Notification push globale envoyée : ${title.slice(0, 80)}`,
     });
 
     return res.json({ success: true, entry });
@@ -4562,13 +4874,13 @@ app.get("/api/tracker/:matchId/stream", async (req, res) => {
 
   let closed = false;
   const pushUpdate = async () => {
-    if (closed) return;
+    if (closed || res.writableEnded || res.destroyed) return;
     try {
       const tracker = await buildLiveTrackerData(req.params.matchId, {
         getRealMatches: fetchRealFootballMatches,
         getFifaMatches: fetchRealFifaMatches,
       });
-      if (closed) return;
+      if (closed || res.writableEnded || res.destroyed) return;
       if (tracker) {
         res.write(`data: ${JSON.stringify({ success: true, tracker })}\n\n`);
       } else {
@@ -4580,12 +4892,16 @@ app.get("/api/tracker/:matchId/stream", async (req, res) => {
   };
 
   await pushUpdate();
+  if (closed || res.writableEnded || res.destroyed) return;
   const timer = setInterval(pushUpdate, 4000);
 
   req.on("close", () => {
+    if (closed) return;
     closed = true;
     clearInterval(timer);
-    res.end();
+    if (!res.writableEnded) {
+      res.end();
+    }
   });
 });
 
@@ -5020,13 +5336,8 @@ app.get("/api/aviator/logs", requireAuthMiddleware, (req, res) => {
 // ==========================================
 // DENJXGAME — MOTEUR IA D'ANALYSE DES JEUX
 // ==========================================
-function isUserAdminAccount(user: { role?: string; email?: string }): boolean {
-  const roleUpper = String(user.role || "").toUpperCase();
-  return (
-    roleUpper === "ADMIN" ||
-    roleUpper === "SUPER_ADMIN" ||
-    (user.email || "").trim().toLowerCase() === ADMIN_EMAIL.trim().toLowerCase()
-  );
+function isUserAdminAccount(user: { id?: string; role?: string; email?: string }): boolean {
+  return isOwnerAccount(user);
 }
 
 app.get("/api/denjxgame/overview", requireAuthMiddleware, async (req, res) => {
@@ -5512,9 +5823,7 @@ app.get("/api/video-ai/export/:exportId/video.mp4", requireAdminMiddleware, (req
     if (!user) {
       return res.status(401).json({ success: false, error: "Authentification requise." });
     }
-    const isAdminUser =
-      String(user.role || "").toUpperCase() === "ADMIN" ||
-      (user.email || "").trim().toLowerCase() === ADMIN_EMAIL.trim().toLowerCase();
+    const isAdminUser = isOwnerAccount(user);
     const meta = getVerifiedExportFileMeta({
       exportId: String(req.params.exportId || ""),
       userId: user.id,
@@ -5977,8 +6286,17 @@ app.post("/api/messages/send", requireAuthMiddleware, (req, res) => {
   });
 });
 
-app.get("/api/admin/messages", requireAdminMiddleware, (_req, res) => {
+app.get("/api/admin/messages", requireOwnerMiddleware, (req, res) => {
+  const owner = (req as any).authUser;
   const result = listAllThreadsForAdmin();
+  auditReq(req, {
+    action: "CONVERSATION_LIST_VIEWED",
+    severity: "info",
+    actorId: owner.id,
+    actorRole: owner.role,
+    targetType: "chat_threads",
+    summary: `Consultation de la liste des conversations privées (${result.threads.length} fil(s))`,
+  });
   return res.json({
     success: true,
     threads: result.threads,
@@ -5986,7 +6304,8 @@ app.get("/api/admin/messages", requireAdminMiddleware, (_req, res) => {
   });
 });
 
-app.post("/api/admin/messages/:userId/read", requireAdminMiddleware, (req, res) => {
+app.post("/api/admin/messages/:userId/read", requireOwnerMiddleware, (req, res) => {
+  const owner = (req as any).authUser;
   const targetUserId = decodeURIComponent(String(req.params.userId || "")).trim();
   if (!targetUserId) {
     return res.status(400).json({ success: false, error: "Utilisateur invalide." });
@@ -5995,13 +6314,22 @@ app.post("/api/admin/messages/:userId/read", requireAdminMiddleware, (req, res) 
   if (!thread) {
     return res.status(404).json({ success: false, error: "Conversation introuvable." });
   }
+  auditReq(req, {
+    action: "CONVERSATION_VIEWED",
+    severity: "info",
+    actorId: owner.id,
+    actorRole: owner.role,
+    targetType: "chat_thread",
+    targetId: targetUserId,
+    summary: `Conversation privée ouverte/marquée lue (${targetUserId})`,
+  });
   return res.json({ success: true, thread });
 });
 
-app.post("/api/admin/messages/:userId/reply", requireAdminMiddleware, (req, res) => {
-  const admin = resolveAuthenticatedUser(req);
+app.post("/api/admin/messages/:userId/reply", requireOwnerMiddleware, (req, res) => {
+  const admin = (req as any).authUser;
   if (!admin) {
-    return res.status(401).json({ success: false, error: "Authentification administrateur requise." });
+    return res.status(401).json({ success: false, error: "Authentification propriétaire requise." });
   }
   const targetUserId = decodeURIComponent(String(req.params.userId || "")).trim();
   if (!targetUserId) {
@@ -6014,7 +6342,7 @@ app.post("/api/admin/messages/:userId/reply", requireAdminMiddleware, (req, res)
   const result = sendAdminReply(
     {
       id: admin.id,
-      name: admin.name || "Administrateur",
+      name: admin.name || "Propriétaire DENJXZ12 BET",
       email: admin.email || "",
       avatarUrl: admin.avatarUrl,
     },
@@ -6024,6 +6352,15 @@ app.post("/api/admin/messages/:userId/reply", requireAdminMiddleware, (req, res)
   if (!result) {
     return res.status(404).json({ success: false, error: "Conversation utilisateur introuvable." });
   }
+  auditReq(req, {
+    action: "CONVERSATION_REPLIED",
+    severity: "info",
+    actorId: admin.id,
+    actorRole: admin.role,
+    targetType: "chat_thread",
+    targetId: targetUserId,
+    summary: `Réponse privée envoyée au membre ${targetUserId}`,
+  });
   return res.status(201).json({
     success: true,
     thread: result.thread,
@@ -6031,7 +6368,8 @@ app.post("/api/admin/messages/:userId/reply", requireAdminMiddleware, (req, res)
   });
 });
 
-app.delete("/api/admin/messages/:userId", requireAdminMiddleware, (req, res) => {
+app.delete("/api/admin/messages/:userId", requireOwnerMiddleware, requireOwnerStepUpMiddleware, (req, res) => {
+  const owner = (req as any).authUser;
   const targetUserId = decodeURIComponent(String(req.params.userId || "")).trim();
   if (!targetUserId) {
     return res.status(400).json({ success: false, error: "Utilisateur invalide." });
@@ -6040,6 +6378,15 @@ app.delete("/api/admin/messages/:userId", requireAdminMiddleware, (req, res) => 
   if (!deleted) {
     return res.status(404).json({ success: false, error: "Conversation introuvable." });
   }
+  auditReq(req, {
+    action: "CONVERSATION_DELETED",
+    severity: "warning",
+    actorId: owner.id,
+    actorRole: owner.role,
+    targetType: "chat_thread",
+    targetId: targetUserId,
+    summary: `Suppression du fil privé de ${targetUserId}`,
+  });
   return res.json({ success: true });
 });
 
@@ -6113,9 +6460,16 @@ app.post("/api/admin/app-update/verify-apk", requireAdminMiddleware, async (req,
   }
 });
 
-app.post("/api/admin/app-update/publish", requireAdminMiddleware, async (req, res) => {
+app.post("/api/admin/app-update/publish", requireOwnerMiddleware, requireOwnerStepUpMiddleware, async (req, res) => {
   try {
-    const adminUser = resolveAuthenticatedUser(req);
+    const adminUser = (req as any).authUser;
+    auditReq(req, {
+      action: "APP_UPDATE_PUBLISHED",
+      severity: "warning",
+      actorId: adminUser?.id,
+      actorRole: adminUser?.role,
+      summary: `Publication d'une nouvelle version (${String(req.body?.version || "")})`,
+    });
     const body = req.body || {};
     const version = typeof body.version === "string" ? body.version : "";
     const apkUrl = typeof body.apkUrl === "string" ? body.apkUrl : "";
@@ -6306,24 +6660,43 @@ app.post("/api/ai-support/conversations/:id/message", requireAuthMiddleware, asy
   }
 });
 
-// Administration des conversations Assistance IA
-app.get("/api/admin/ai-support/conversations", requireAdminMiddleware, (_req, res) => {
+// Administration des conversations Assistance IA (PROPRIÉTAIRE UNIQUE)
+app.get("/api/admin/ai-support/conversations", requireOwnerMiddleware, (req, res) => {
+  const owner = (req as any).authUser;
   const conversations = listAllConversationsForAdmin();
   const unreadTotal = conversations.filter((c) => c.unreadByAdmin).length;
+  auditReq(req, {
+    action: "CONVERSATION_LIST_VIEWED",
+    severity: "info",
+    actorId: owner.id,
+    actorRole: owner.role,
+    targetType: "ai_support_list",
+    summary: `Consultation des conversations Assistance IA (${conversations.length})`,
+  });
   return res.json({ success: true, conversations, unreadTotal });
 });
 
-app.get("/api/admin/ai-support/conversations/:id", requireAdminMiddleware, (req, res) => {
+app.get("/api/admin/ai-support/conversations/:id", requireOwnerMiddleware, (req, res) => {
+  const owner = (req as any).authUser;
   const convId = String(req.params.id || "").trim();
   const conversation = getConversationForAdmin(convId);
   if (!conversation) {
     return res.status(404).json({ success: false, error: "Conversation introuvable." });
   }
+  auditReq(req, {
+    action: "CONVERSATION_VIEWED",
+    severity: "info",
+    actorId: owner.id,
+    actorRole: owner.role,
+    targetType: "ai_support",
+    targetId: convId,
+    summary: `Conversation Assistance IA consultée (${convId})`,
+  });
   return res.json({ success: true, conversation });
 });
 
-app.post("/api/admin/ai-support/conversations/:id/reply", requireAdminMiddleware, (req, res) => {
-  const adminUser = resolveAuthenticatedUser(req);
+app.post("/api/admin/ai-support/conversations/:id/reply", requireOwnerMiddleware, (req, res) => {
+  const adminUser = (req as any).authUser;
   const convId = String(req.params.id || "").trim();
   const replyText = typeof req.body?.message === "string" ? req.body.message : "";
   if (!replyText.trim()) {
@@ -6331,12 +6704,22 @@ app.post("/api/admin/ai-support/conversations/:id/reply", requireAdminMiddleware
   }
   const conversation = appendAdminReply(
     convId,
-    adminUser?.name || "Administrateur DENJXZ12 BET",
+    adminUser?.name || "Propriétaire DENJXZ12 BET",
     replyText
   );
   if (!conversation) {
     return res.status(404).json({ success: false, error: "Conversation introuvable." });
   }
+
+  auditReq(req, {
+    action: "CONVERSATION_REPLIED",
+    severity: "info",
+    actorId: adminUser.id,
+    actorRole: adminUser.role,
+    targetType: "ai_support",
+    targetId: convId,
+    summary: `Réponse propriétaire ajoutée dans la conversation Assistance IA ${convId}`,
+  });
 
   // Miroir dans la messagerie interne de l'utilisateur (séparé du Web Push)
   try {
@@ -6344,7 +6727,7 @@ app.post("/api/admin/ai-support/conversations/:id/reply", requireAdminMiddleware
       category: "support",
       subject: `Réponse du support : ${conversation.title || "Assistance client"}`,
       body: replyText,
-      senderId: adminUser?.id || "admin",
+      senderId: adminUser?.id || OWNER_ACCOUNT_ID,
       senderName: adminUser?.name || "Assistance DENJXZ12 BET",
       senderRole: "admin",
       targetType: "direct",
@@ -6363,12 +6746,22 @@ app.post("/api/admin/ai-support/conversations/:id/reply", requireAdminMiddleware
   return res.json({ success: true, conversation });
 });
 
-app.delete("/api/admin/ai-support/conversations/:id", requireAdminMiddleware, (req, res) => {
+app.delete("/api/admin/ai-support/conversations/:id", requireOwnerMiddleware, requireOwnerStepUpMiddleware, (req, res) => {
+  const owner = (req as any).authUser;
   const convId = String(req.params.id || "").trim();
   const deleted = deleteConversationForAdmin(convId);
   if (!deleted) {
     return res.status(404).json({ success: false, error: "Conversation introuvable." });
   }
+  auditReq(req, {
+    action: "CONVERSATION_DELETED",
+    severity: "warning",
+    actorId: owner.id,
+    actorRole: owner.role,
+    targetType: "ai_support",
+    targetId: convId,
+    summary: `Suppression de la conversation Assistance IA ${convId}`,
+  });
   return res.json({ success: true });
 });
 
@@ -6494,21 +6887,42 @@ app.delete("/api/inbox/:id", requireAuthMiddleware, (req, res) => {
   return res.json({ success: true, unreadCount });
 });
 
-// Administration de la messagerie interne
-app.get("/api/admin/inbox", requireAdminMiddleware, (_req, res) => {
+// Administration de la messagerie interne (PROPRIÉTAIRE UNIQUE)
+app.get("/api/admin/inbox", requireOwnerMiddleware, (req, res) => {
+  const owner = (req as any).authUser;
   const messages = listAllInboxMessagesForAdmin();
   const unreadReplies = messages.filter((m) => m.unreadByAdmin).length;
+  auditReq(req, {
+    action: "CONVERSATION_LIST_VIEWED",
+    severity: "info",
+    actorId: owner.id,
+    actorRole: owner.role,
+    targetType: "inbox_list",
+    summary: `Consultation de la messagerie centrale (${messages.length} message(s))`,
+  });
   return res.json({ success: true, messages, unreadReplies });
 });
 
-app.post("/api/admin/inbox/send", requireAdminMiddleware, (req, res) => {
-  const adminUser = resolveAuthenticatedUser(req);
+app.post("/api/admin/inbox/send", requireOwnerMiddleware, (req, res) => {
+  const adminUser = (req as any).authUser;
   if (!adminUser) return res.status(401).json({ success: false, error: "Connexion requise." });
 
   const body = req.body || {};
   const targetType = body.targetType === "all" ? "all" : body.targetType === "direct" ? "direct" : null;
   if (!targetType) {
     return res.status(400).json({ success: false, error: "Destinataire invalide." });
+  }
+
+  // Les annonces générales envoyées à TOUS les utilisateurs exigent l'authentification renforcée
+  if (targetType === "all") {
+    const check = hasValidOwnerStepUp(req, adminUser);
+    if (!check.ok) {
+      return res.status(403).json({
+        success: false,
+        stepUpRequired: true,
+        error: "Authentification renforcée requise pour envoyer une annonce à tous les utilisateurs.",
+      });
+    }
   }
 
   const rawCategory = String(body.category || "admin").toLowerCase() as InboxCategory;
@@ -6543,7 +6957,7 @@ app.post("/api/admin/inbox/send", requireAdminMiddleware, (req, res) => {
     subject,
     body: messageBody,
     senderId: adminUser.id,
-    senderName: adminUser.name || "Administration DENJXZ12 BET",
+    senderName: adminUser.name || "Propriétaire DENJXZ12 BET",
     senderRole: category === "announcement" || category === "update" ? "system" : "admin",
     targetType,
     recipientId,
@@ -6559,10 +6973,23 @@ app.post("/api/admin/inbox/send", requireAdminMiddleware, (req, res) => {
     return res.status(400).json({ success: false, error: created.error });
   }
 
+  auditReq(req, {
+    action: targetType === "all" ? "BROADCAST_SENT" : "DIRECT_MESSAGE_SENT",
+    severity: targetType === "all" ? "warning" : "info",
+    actorId: adminUser.id,
+    actorRole: adminUser.role,
+    targetType: targetType === "all" ? "all_users" : "user",
+    targetId: recipientId || "all",
+    summary:
+      targetType === "all"
+        ? `Annonce générale envoyée : ${created.message.subject.slice(0, 80)}`
+        : `Message direct envoyé à ${recipientId}`,
+  });
+
   return res.json({ success: true, message: created.message });
 });
 
-app.post("/api/admin/inbox/:id/read", requireAdminMiddleware, (req, res) => {
+app.post("/api/admin/inbox/:id/read", requireOwnerMiddleware, (req, res) => {
   const messageId = String(req.params.id || "").trim();
   const message = markInboxMessageReadByAdmin(messageId);
   if (!message) {
@@ -6571,24 +6998,216 @@ app.post("/api/admin/inbox/:id/read", requireAdminMiddleware, (req, res) => {
   return res.json({ success: true, message });
 });
 
-app.post("/api/admin/inbox/:id/reply", requireAdminMiddleware, (req, res) => {
-  const adminUser = resolveAuthenticatedUser(req);
+app.post("/api/admin/inbox/:id/reply", requireOwnerMiddleware, (req, res) => {
+  const adminUser = (req as any).authUser;
   if (!adminUser) return res.status(401).json({ success: false, error: "Connexion requise." });
   const messageId = String(req.params.id || "").trim();
   const result = addAdminReplyToInboxMessage(adminUser, messageId, req.body?.body);
   if (result.ok === false) {
     return res.status(result.status).json({ success: false, error: result.error });
   }
+  auditReq(req, {
+    action: "CONVERSATION_REPLIED",
+    severity: "info",
+    actorId: adminUser.id,
+    actorRole: adminUser.role,
+    targetType: "inbox_message",
+    targetId: messageId,
+    summary: `Réponse propriétaire sur le message interne ${messageId}`,
+  });
   return res.json({ success: true, message: result.message });
 });
 
-app.delete("/api/admin/inbox/:id", requireAdminMiddleware, (req, res) => {
+app.delete("/api/admin/inbox/:id", requireOwnerMiddleware, requireOwnerStepUpMiddleware, (req, res) => {
+  const owner = (req as any).authUser;
   const messageId = String(req.params.id || "").trim();
   const deleted = deleteInboxMessageByAdmin(messageId);
   if (!deleted) {
     return res.status(404).json({ success: false, error: "Message introuvable." });
   }
+  auditReq(req, {
+    action: "CONVERSATION_DELETED",
+    severity: "warning",
+    actorId: owner.id,
+    actorRole: owner.role,
+    targetType: "inbox_message",
+    targetId: messageId,
+    summary: `Suppression définitive du message interne ${messageId}`,
+  });
   return res.json({ success: true });
+});
+
+// ============================================================
+// CENTRE DE SÉCURITÉ & JOURNAL D'AUDIT (PROPRIÉTAIRE UNIQUE)
+// ============================================================
+app.get("/api/owner/security/overview", requireOwnerMiddleware, (req, res) => {
+  const owner = (req as any).authUser;
+  const settings = getOwnerSecuritySettings();
+  const stepUpCheck = hasValidOwnerStepUp(req, owner);
+  const logs = getSecurityAuditLogs(120);
+  const stats = getSecurityAuditStats();
+  return res.json({
+    success: true,
+    owner: {
+      id: owner.id,
+      role: owner.role,
+      name: owner.name,
+      passwordHashedScrypt: isUserPasswordScryptHashed(owner.id),
+      securityPinConfigured: Boolean(getConfiguredOwnerSecurityPin()),
+      tokenVersion: Number(owner.tokenVersion || 1),
+    },
+    settings,
+    stepUp: {
+      active: stepUpCheck.ok,
+      expiresAt: stepUpCheck.expiresAt || null,
+    },
+    stats,
+    logs,
+  });
+});
+
+app.post("/api/owner/security/verify-stepup", requireOwnerMiddleware, (req, res) => {
+  const owner = (req as any).authUser;
+  const secretInput = String(req.body?.secret || req.body?.password || "");
+  const bucket = `stepup:${extractClientIp(req.headers as Record<string, unknown>, req.socket?.remoteAddress)}:${owner.id}`;
+  if (isRateLimited(bucket)) {
+    return res.status(429).json({
+      success: false,
+      error: "Trop de tentatives. Veuillez patienter avant de réessayer.",
+    });
+  }
+  if (!secretInput) {
+    return res.status(400).json({ success: false, error: "Veuillez saisir votre mot de passe ou code de sécurité." });
+  }
+
+  const configuredPin = getConfiguredOwnerSecurityPin();
+  const pinOk =
+    configuredPin.length > 0 &&
+    (() => {
+      const a = Buffer.from(secretInput, "utf8");
+      const b = Buffer.from(configuredPin, "utf8");
+      return a.length === b.length && crypto.timingSafeEqual(a, b);
+    })();
+  const passwordOk = verifyUserPassword(owner.id, secretInput);
+
+  if (!pinOk && !passwordOk) {
+    recordFailedAttempt(bucket);
+    auditReq(req, {
+      action: "OWNER_STEPUP_FAILED",
+      severity: "critical",
+      actorId: owner.id,
+      actorRole: owner.role,
+      summary: "Échec de vérification d'authentification renforcée propriétaire.",
+    });
+    return res.status(401).json({
+      success: false,
+      error: "Mot de passe ou code de sécurité incorrect.",
+    });
+  }
+
+  clearFailedAttempts(bucket);
+  const settings = getOwnerSecuritySettings();
+  const issued = createOwnerStepUpToken(
+    SESSION_SECRET,
+    owner.id,
+    Number(owner.tokenVersion || 1),
+    settings.stepUpTtlMinutes
+  );
+  auditReq(req, {
+    action: "OWNER_STEPUP_OK",
+    severity: "info",
+    actorId: owner.id,
+    actorRole: owner.role,
+    summary: `Authentification renforcée activée pour ${settings.stepUpTtlMinutes} minutes.`,
+  });
+  return res.json({
+    success: true,
+    stepUpToken: issued.token,
+    expiresAt: issued.expiresAt,
+  });
+});
+
+app.post("/api/owner/security/settings", requireOwnerMiddleware, requireOwnerStepUpMiddleware, (req, res) => {
+  const owner = (req as any).authUser;
+  const updated = updateOwnerSecuritySettings(
+    {
+      requireStepUpForSensitiveActions: req.body?.requireStepUpForSensitiveActions,
+      stepUpTtlMinutes: req.body?.stepUpTtlMinutes,
+    },
+    owner.id
+  );
+  auditReq(req, {
+    action: "SECURITY_SETTINGS_UPDATED",
+    severity: "warning",
+    actorId: owner.id,
+    actorRole: owner.role,
+    summary: `Paramètres de sécurité mis à jour (step-up: ${updated.requireStepUpForSensitiveActions ? "ON" : "OFF"}, durée: ${updated.stepUpTtlMinutes} min).`,
+  });
+  return res.json({ success: true, settings: updated });
+});
+
+app.post("/api/owner/security/change-password", requireOwnerMiddleware, requireOwnerStepUpMiddleware, (req, res) => {
+  const owner = (req as any).authUser;
+  const newPassword = String(req.body?.newPassword || "");
+  if (newPassword.length < 6) {
+    return res.status(400).json({
+      success: false,
+      error: "Le nouveau mot de passe doit contenir au moins 6 caractères.",
+    });
+  }
+  const { tokenVersion } = updateUserPassword(owner.id, newPassword);
+  const freshOwner = getUserById(owner.id) || owner;
+  const freshSessionToken = createSessionToken({ ...freshOwner, tokenVersion });
+  setSessionCookie(req, res, freshSessionToken);
+  const settings = getOwnerSecuritySettings();
+  const freshStepUp = createOwnerStepUpToken(
+    SESSION_SECRET,
+    owner.id,
+    tokenVersion,
+    settings.stepUpTtlMinutes
+  );
+  auditReq(req, {
+    action: "PASSWORD_CHANGED",
+    severity: "warning",
+    actorId: owner.id,
+    actorRole: owner.role,
+    summary: "Mot de passe propriétaire modifié (chiffrement scrypt) et anciennes sessions révoquées.",
+  });
+  return res.json({
+    success: true,
+    sessionToken: freshSessionToken,
+    stepUpToken: freshStepUp.token,
+    expiresAt: freshStepUp.expiresAt,
+  });
+});
+
+app.post("/api/owner/security/revoke-all-sessions", requireOwnerMiddleware, requireOwnerStepUpMiddleware, (req, res) => {
+  const owner = (req as any).authUser;
+  const tokenVersion = incrementUserTokenVersion(owner.id);
+  const freshOwner = getUserById(owner.id) || owner;
+  const freshSessionToken = createSessionToken({ ...freshOwner, tokenVersion });
+  setSessionCookie(req, res, freshSessionToken);
+  const settings = getOwnerSecuritySettings();
+  const freshStepUp = createOwnerStepUpToken(
+    SESSION_SECRET,
+    owner.id,
+    tokenVersion,
+    settings.stepUpTtlMinutes
+  );
+  auditReq(req, {
+    action: "SESSIONS_REVOKED",
+    severity: "warning",
+    actorId: owner.id,
+    actorRole: owner.role,
+    summary: "Toutes les autres sessions actives du propriétaire ont été révoquées.",
+  });
+  return res.json({
+    success: true,
+    sessionToken: freshSessionToken,
+    stepUpToken: freshStepUp.token,
+    expiresAt: freshStepUp.expiresAt,
+    tokenVersion,
+  });
 });
 
 // Portefeuille réel de crédits d'analyse IA (authentifié)
@@ -6727,6 +7346,7 @@ async function startServer() {
         );
       return res.send(injectedSw);
     } catch {
+      if (res.headersSent) return;
       return res.sendFile(target);
     }
   });
@@ -6952,7 +7572,10 @@ startServer().catch((err: any) => {
 
 process.on("unhandledRejection", (reason: any) => {
   const msg = reason?.message || String(reason || "unhandledRejection");
-  console.warn("[Node unhandledRejection]", msg);
+  const stackLine = typeof reason?.stack === "string"
+    ? reason.stack.split("\n").slice(0, 3).join(" | ")
+    : "";
+  console.warn("[Node unhandledRejection]", msg, stackLine);
   recordServerCrashOrException(`unhandledRejection: ${msg}`, "WORKER_CRASH");
 });
 

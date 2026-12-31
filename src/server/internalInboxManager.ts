@@ -248,14 +248,10 @@ export function deleteInboxMessageForUser(userId: string, messageId: string): bo
   const store = loadStore();
   const msg = store.find((m) => m.id === messageId && isVisibleToUser(m, userId));
   if (!msg) return false;
-  if (msg.targetType === 'direct') {
-    const next = store.filter((m) => m.id !== messageId);
-    saveStore(next);
-  } else {
-    if (!msg.deletedBy.includes(userId)) {
-      msg.deletedBy.push(userId);
-      saveStore(store);
-    }
+  // Suppression logique côté utilisateur uniquement : préserve l'historique complet côté propriétaire
+  if (!msg.deletedBy.includes(userId)) {
+    msg.deletedBy.push(userId);
+    saveStore(store);
   }
   return true;
 }

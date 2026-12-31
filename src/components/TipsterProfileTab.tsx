@@ -675,7 +675,7 @@ export const TipsterProfileTab: React.FC<TipsterProfileTabProps> = ({
                         {profile.isVip && (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-medium">
                             <Crown className="w-3.5 h-3.5" />
-                            <span>{profile.role === 'admin' ? 'Officiel' : 'VIP'}</span>
+                            <span>{profile.role === 'OWNER' || profile.role === 'admin' ? 'Officiel' : 'VIP'}</span>
                           </span>
                         )}
                       </div>
@@ -910,7 +910,7 @@ export const TipsterProfileTab: React.FC<TipsterProfileTabProps> = ({
 
                     {publishableMatches.length === 0 ? (
                       <div className="rounded-2xl bg-slate-50 border border-slate-200 p-6 text-sm text-slate-600 text-center">
-                        Aucun match à venir ou en direct n’est actuellement disponible dans le flux officiel.
+                        Aucun match à venir ou en direct n’est actuellement disponible pour le moment.
                       </div>
                     ) : (
                       <form onSubmit={handleOpenPreview} className="space-y-6">

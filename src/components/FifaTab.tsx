@@ -304,7 +304,7 @@ export const FifaTab: React.FC<FifaTabProps> = ({ onOpenSettings, onOpenFortune 
                 DENJXZ12 BET
               </span>
               <span className="dz-status-label px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                FIFA 1xBet
+                FIFA Virtuel
               </span>
             </div>
             <span className="dz-meta text-blue-600 block mt-0.5">
@@ -319,7 +319,7 @@ export const FifaTab: React.FC<FifaTabProps> = ({ onOpenSettings, onOpenFortune 
             onClick={() => fetchMatches(false)}
             disabled={isRefreshing}
             className="min-h-[42px] min-w-[42px] p-2.5 rounded-xl bg-white border border-blue-100 text-blue-600 hover:bg-blue-50 transition flex items-center justify-center"
-            title="Rafraîchir les matchs en direct 1xBet"
+            title="Rafraîchir les matchs FIFA en direct"
             aria-label="Rafraîchir les matchs FIFA"
           >
             <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
@@ -349,7 +349,7 @@ export const FifaTab: React.FC<FifaTabProps> = ({ onOpenSettings, onOpenFortune 
                 FIFA
               </h2>
               <span className="dz-status-label px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                1xBet Vérifié
+                En direct
               </span>
             </div>
             <p className="dz-body text-slate-600 mt-0.5">
@@ -391,7 +391,7 @@ export const FifaTab: React.FC<FifaTabProps> = ({ onOpenSettings, onOpenFortune 
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Rechercher une équipe, une ligue ou un ID 1xBet..."
+          placeholder="Rechercher une équipe, une ligue ou un numéro de match..."
           className="w-full min-h-[48px] pl-11 pr-10 py-2.5 rounded-2xl bg-white border border-blue-200 text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         {searchQuery && (
@@ -525,11 +525,11 @@ export const FifaTab: React.FC<FifaTabProps> = ({ onOpenSettings, onOpenFortune 
         </button>
       </div>
 
-      {/* 6. Info correspondance 1xBet */}
+      {/* 6. Info identifiant match */}
       <div className="flex items-center justify-between px-1 dz-meta text-slate-600">
         <span className="flex items-center gap-1.5">
           <ShieldCheck className="w-4 h-4 text-blue-600" />
-          <span>Chaque match porte son ID officiel 1xBet</span>
+          <span>Chaque match dispose de son identifiant unique</span>
         </span>
         <span className="text-blue-700">Mise à jour 24h/24</span>
       </div>
@@ -642,7 +642,7 @@ export const FifaTab: React.FC<FifaTabProps> = ({ onOpenSettings, onOpenFortune 
                                   type="button"
                                   onClick={() => handleCopyOneXBetId(match.oneXBetId!)}
                                   className="dz-meta flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 transition"
-                                  title="Copier le numéro du match 1xBet"
+                                  title="Copier le numéro du match"
                                 >
                                   <span>#{match.oneXBetId}</span>
                                   {hasCopied ? (
@@ -777,10 +777,10 @@ export const FifaTab: React.FC<FifaTabProps> = ({ onOpenSettings, onOpenFortune 
       <div className="dz-match-card bg-blue-50/70 p-5 border border-blue-200 space-y-1.5">
         <div className="dz-card-title flex items-center gap-2 text-blue-800">
           <ShieldCheck className="w-4 h-4 text-blue-600" />
-          <span>Flux officiel FIFA 1xBet / BetB2B</span>
+          <span>FIFA Virtuel · Données synchronisées</span>
         </div>
         <p className="dz-body text-slate-700">
-          Toutes les rencontres affichées proviennent directement des serveurs eSports de 1xBet. Utilisez le bouton{' '}
+          Utilisez le bouton{' '}
           <span className="text-blue-700">ANALYSE</span> pour consulter les pronostics IA, probabilités et scores exacts de chaque match.
         </p>
       </div>

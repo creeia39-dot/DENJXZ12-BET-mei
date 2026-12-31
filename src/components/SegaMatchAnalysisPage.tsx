@@ -169,7 +169,7 @@ export const SegaMatchAnalysisPage: React.FC<SegaMatchAnalysisPageProps> = ({
           </div>
           <p className="dz-meta">
             {match.startDate} · {match.startTime} ·{' '}
-            {match.sourceType === 'API_22BET' ? 'Flux officiel' : 'Saisie manuelle'}
+            {match.sourceType === 'API_22BET' ? 'Synchronisé' : 'Saisie manuelle'}
           </p>
         </div>
 

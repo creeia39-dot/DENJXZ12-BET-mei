@@ -9,18 +9,11 @@ import {
   WorldChampionshipsOverviewPayload,
   WorldCompetitionDetailPayload,
 } from '../types';
-import { ADMIN_EMAIL } from './adminConfig';
+import { isOwnerAccount } from './adminConfig';
 import { evaluateVipAccess } from '../utils/vipAccess';
 
 export function isAdminAccount(user?: Partial<UserAccount> | null): boolean {
-  if (!user) return false;
-  const roleUpper = String(user.role || '').toUpperCase();
-  const email = (user.email || '').trim().toLowerCase();
-  return (
-    roleUpper === 'ADMIN' ||
-    roleUpper === 'SUPER_ADMIN' ||
-    email === ADMIN_EMAIL.trim().toLowerCase()
-  );
+  return isOwnerAccount(user);
 }
 
 export function canViewPredictions(user?: Partial<UserAccount> | null): boolean {

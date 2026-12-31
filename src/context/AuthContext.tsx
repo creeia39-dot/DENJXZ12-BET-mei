@@ -15,11 +15,7 @@ import { resilientFetch, safeReadJson } from '../utils/resilientFetch';
 export function checkSubscriptionAccess(targetUser: Partial<UserAccount> | null | undefined): boolean {
   if (!targetUser) return false;
   const roleUpper = String(targetUser.role || '').toUpperCase();
-  const isAdminAccount =
-    roleUpper === 'ADMIN' ||
-    roleUpper === 'SUPER_ADMIN';
-
-  if (isAdminAccount) {
+  if (roleUpper === 'OWNER') {
     return true;
   }
 
@@ -33,10 +29,16 @@ export function checkSubscriptionAccess(targetUser: Partial<UserAccount> | null 
 interface AuthContextType {
   user: UserAccount | null;
   isLoading: boolean;
+  isOwner: boolean;
   isAdmin: boolean;
   isVip: boolean;
   vipStatus: VipStatusInfo;
   sessionToken: string | null;
+  stepUpActive: boolean;
+  stepUpExpiresAt: string | null;
+  verifyOwnerStepUp: (secret: string) => Promise<{ success: boolean; error?: string; expiresAt?: string }>;
+  clearOwnerStepUp: () => void;
+  updateOwnerTokens: (nextSessionToken?: string, nextStepUpToken?: string, nextStepUpExpiresAt?: string) => void;
   checkSubscriptionAccess: (targetUser?: Partial<UserAccount> | null) => boolean;
   authFetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
@@ -79,13 +81,10 @@ interface StoredSessionPayload {
 
 function normalizeUserAccount(raw: UserAccount): UserAccount {
   const roleUpper = String(raw.role || '').toUpperCase();
-  const isAdminAccount =
-    roleUpper === 'ADMIN' ||
-    roleUpper === 'SUPER_ADMIN';
-
-  if (isAdminAccount) {
+  if (roleUpper === 'OWNER') {
     return {
       ...raw,
+      role: 'OWNER',
       status: 'ACTIVE',
       isUnlimited: true,
       isVip: true,
@@ -274,6 +273,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const userRef = useRef<UserAccount | null>(null);
   const sessionTokenRef = useRef<string | null>(sessionToken);
+  // Jeton d'authentification renforcée conservé STRICTEMENT en mémoire React (jamais dans localStorage)
+  const stepUpTokenRef = useRef<string | null>(null);
+  const [stepUpExpiresAt, setStepUpExpiresAt] = useState<string | null>(null);
 
   useEffect(() => {
     userRef.current = user;
@@ -326,6 +328,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const clearPersistedSession = useCallback(async () => {
     userRef.current = null;
     sessionTokenRef.current = null;
+    stepUpTokenRef.current = null;
+    setStepUpExpiresAt(null);
     setUser(null);
     setSessionToken(null);
     setUnlockedMatchIds([]);
@@ -336,19 +340,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const verifyOrRestoreServerSession = useCallback(
     async (savedUser?: UserAccount | null, savedToken?: string): Promise<UserAccount | null> => {
       try {
-        const params = new URLSearchParams();
-        if (savedUser?.id) params.set('userId', savedUser.id);
-        if (savedUser?.email) params.set('email', savedUser.email);
-        const queryString = params.toString();
-        const url = queryString ? `/api/auth/me?${queryString}` : '/api/auth/me';
-
         const headers: Record<string, string> = { Accept: 'application/json' };
         if (savedToken) {
           headers.Authorization = `Bearer ${savedToken}`;
           headers['X-Session-Token'] = savedToken;
         }
 
-        const res = await resilientFetch(url, {
+        const res = await resilientFetch('/api/auth/me', {
           method: 'GET',
           headers,
           credentials: 'include',
@@ -372,7 +370,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             return null;
           }
 
-          if (savedUser && (savedUser.id || savedUser.email)) {
+          if (savedToken) {
             const restoreRes = await resilientFetch('/api/auth/restore', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -381,7 +379,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               retryOnTransient: true,
               maxRetries: 1,
               body: JSON.stringify({
-                user: savedUser,
                 sessionToken: savedToken,
               }),
             });
@@ -391,17 +388,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 persistSession(restoreData.user, restoreData.sessionToken || savedToken);
                 return normalizeUserAccount(restoreData.user);
               }
-            } else if (restoreRes.status === 404) {
-              const restoreErr = await safeReadJson<{ deletedByAdmin?: boolean }>(restoreRes);
-              if (restoreErr?.deletedByAdmin === true) {
-                await clearPersistedSession();
-                return null;
-              }
+            } else if (restoreRes.status === 401 || restoreRes.status === 404) {
+              await clearPersistedSession();
+              return null;
             }
+          } else {
+            await clearPersistedSession();
+            return null;
           }
         }
       } catch {
-        // En cas de coupure réseau ou démarrage serveur, on préserve la session locale existante
+        // En cas de coupure réseau temporaire, on préserve l'affichage local existant
       }
       return savedUser || null;
     },
@@ -432,6 +429,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           headers.set('Authorization', `Bearer ${token}`);
           headers.set('X-Session-Token', token);
         }
+        if (stepUpTokenRef.current) {
+          headers.set('X-Owner-StepUp-Token', stepUpTokenRef.current);
+        }
         return headers;
       };
 
@@ -451,10 +451,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         timeoutMs,
       });
 
-      // Si le serveur renvoie 401 ou 403 alors que l'utilisateur local est connecté,
-      // rafraîchir /api/auth/me (ou /api/auth/restore) pour obtenir un nouveau jeton signé et réessayer une fois.
-      if ((res.status === 401 || res.status === 403) && userRef.current) {
-        const refreshedUser = await verifyOrRestoreServerSession(userRef.current, token || undefined);
+      // Rafraîchit uniquement sur 401 (session expirée), jamais sur 403 (refus de permission ou step-up requis).
+      if (res.status === 401 && userRef.current && token) {
+        const refreshedUser = await verifyOrRestoreServerSession(userRef.current, token);
         const freshToken = getToken();
         if (refreshedUser && freshToken) {
           res = await resilientFetch(input, {
@@ -747,7 +746,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Déconnexion uniquement sur action volontaire de l'utilisateur
   const logout = useCallback(async () => {
-    const currentUserId = userRef.current?.id;
     const currentToken = sessionTokenRef.current;
     await clearPersistedSession();
 
@@ -761,7 +759,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         method: 'POST',
         headers,
         credentials: 'include',
-        body: JSON.stringify({ userId: currentUserId }),
         keepalive: true,
       });
     } catch {
@@ -783,7 +780,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         method: 'POST',
         headers,
         credentials: 'include',
-        body: JSON.stringify({ userId: user.id }),
         keepalive: true,
       }).catch(() => {});
     };
@@ -867,9 +863,51 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return unlockMatch(matchId || 'generic_analysis');
   };
 
-  const isAdmin = Boolean(
-    user &&
-      ['ADMIN', 'SUPER_ADMIN'].includes(String(user.role || '').toUpperCase())
+  const isOwner = Boolean(user && String(user.role || '').toUpperCase() === 'OWNER');
+  const isAdmin = isOwner;
+
+  const verifyOwnerStepUp = useCallback(
+    async (secret: string): Promise<{ success: boolean; error?: string; expiresAt?: string }> => {
+      try {
+        const res = await authFetch('/api/owner/security/verify-stepup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ secret }),
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.success || !data?.stepUpToken) {
+          return { success: false, error: data?.error || 'Code de sécurité incorrect.' };
+        }
+        stepUpTokenRef.current = data.stepUpToken;
+        setStepUpExpiresAt(data.expiresAt || null);
+        return { success: true, expiresAt: data.expiresAt };
+      } catch {
+        return { success: false, error: 'Impossible de vérifier votre identité pour le moment.' };
+      }
+    },
+    [authFetch]
+  );
+
+  const clearOwnerStepUp = useCallback(() => {
+    stepUpTokenRef.current = null;
+    setStepUpExpiresAt(null);
+  }, []);
+
+  const updateOwnerTokens = useCallback(
+    (nextSessionToken?: string, nextStepUpToken?: string, nextStepUpExpiresAt?: string) => {
+      if (nextSessionToken && userRef.current) {
+        persistSession(userRef.current, nextSessionToken);
+      }
+      if (nextStepUpToken) {
+        stepUpTokenRef.current = nextStepUpToken;
+        setStepUpExpiresAt(nextStepUpExpiresAt || null);
+      }
+    },
+    [persistSession]
+  );
+
+  const stepUpActive = Boolean(
+    stepUpTokenRef.current && stepUpExpiresAt && Date.parse(stepUpExpiresAt) > Date.now()
   );
 
   return (
@@ -877,10 +915,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       value={{
         user,
         isLoading,
+        isOwner,
         isAdmin,
         isVip,
         vipStatus,
         sessionToken,
+        stepUpActive,
+        stepUpExpiresAt,
+        verifyOwnerStepUp,
+        clearOwnerStepUp,
+        updateOwnerTokens,
         checkSubscriptionAccess: checkAccess,
         authFetch,
         login,

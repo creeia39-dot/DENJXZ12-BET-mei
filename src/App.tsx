@@ -13,9 +13,8 @@ import { FavoritesTab } from './components/FavoritesTab';
 import { SettingsTab } from './components/SettingsTab';
 import { BottomNav } from './components/BottomNav';
 import { FloatingChatWidget } from './components/FloatingChatWidget';
-import { ShieldAlert, RefreshCw, Trophy, Ticket, Zap, Award, Gamepad2, ArrowUpRight, Smartphone, Snowflake, Sparkles, Gift, Crown, X } from 'lucide-react';
+import { ShieldAlert, RefreshCw, Trophy, Ticket, Zap, Award, Gamepad2, ArrowUpRight, Smartphone, Sparkles, Gift, Crown, X } from 'lucide-react';
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
-import { ChristmasAtmosphere } from './components/ChristmasAtmosphere';
 import { SideDrawerMenu } from './components/SideDrawerMenu';
 import { AuthProvider, useAuth, checkSubscriptionAccess } from './context/AuthContext';
 import { AuthModal } from './components/AuthModal';
@@ -977,7 +976,6 @@ function AppContent() {
   if (isAccountBlocked && !isAdmin) {
     return (
       <div className="min-h-screen bg-[#020817] text-slate-100 flex flex-col relative">
-        <ChristmasAtmosphere />
         {splashOverlay}
         {/* Header simple avec profil et déconnexion */}
         <Header
@@ -1003,7 +1001,6 @@ function AppContent() {
   return (
     <MotionConfig reducedMotion="user">
     <div className="dz-category-shell dz-typography-scope min-h-screen overflow-x-hidden bg-[#F4F7FB] dark:bg-[#020817] text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-200 relative">
-      <ChristmasAtmosphere />
       {splashOverlay}
       <OfflineIndicator />
       {/* Header */}
@@ -1050,7 +1047,7 @@ function AppContent() {
         onLogout={logout}
       />
 
-      {/* Bannière d'annonce automatique lors de la réouverture des abonnements VIP post-Noël */}
+      {/* Bannière d'annonce automatique lors de la réouverture des abonnements VIP */}
       {isVipPurchaseEnabled &&
         vipConfig.reopeningAnnouncement.enabled &&
         dismissedReopenKey !== (vipConfig.reactivatedAt || vipConfig.updatedAt) && (
@@ -1350,7 +1347,6 @@ function AppContent() {
                                   {leagueMatches.length}
                                 </span>
                               </div>
-                              <Snowflake className="w-3.5 h-3.5 text-sky-400/70 dark:text-amber-300/60 shrink-0" />
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">

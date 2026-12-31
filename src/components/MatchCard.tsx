@@ -13,7 +13,6 @@ import { motion } from 'framer-motion';
 import { getClubLogo } from '../utils/clubLogos';
 import {
   formatRealOddDisplay,
-  getOddsSourceLabel,
   hasVerifiedBookmakerOdds,
   UNAVAILABLE_ODD_LABEL,
 } from '../utils/oddsVerifier';
@@ -92,7 +91,6 @@ export const MatchCard: React.FC<MatchCardProps> = ({
 
   const dateTimeLabel = formatMatchDateBadge(match.startDate, match.startTime);
   const hasRealOdds = hasVerifiedBookmakerOdds(match.odds);
-  const oddsSourceLabel = getOddsSourceLabel(match.odds);
 
   return (
     <motion.div
@@ -273,11 +271,6 @@ export const MatchCard: React.FC<MatchCardProps> = ({
                   </span>
                 </div>
               </div>
-              {oddsSourceLabel && (
-                <div className="text-[10px] font-semibold text-slate-500 dark:text-sky-200/70 text-center truncate">
-                  Source : {oddsSourceLabel}
-                </div>
-              )}
             </>
           ) : (
             <div className="text-center text-[11px] font-bold text-slate-500 dark:text-sky-200/70 py-0.5">

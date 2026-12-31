@@ -5,7 +5,6 @@ import {
   Radio,
   ArrowRight,
   Gamepad2,
-  Snowflake,
   Sparkles,
   Ticket,
   ChevronLeft,
@@ -17,7 +16,6 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { MatchData } from '../types';
-import { ChristmasFairyLightsStrip } from './ChristmasAtmosphere';
 
 interface HeroIntelligenceProps {
   filteredMatchesCount: number;
@@ -89,7 +87,7 @@ export const HeroIntelligence: React.FC<HeroIntelligenceProps> = ({
   const slides: BannerSlide[] = [
     {
       id: 'football-live',
-      badge: 'ANALYSE IA · NOËL',
+      badge: 'ANALYSE IA · EN DIRECT',
       titleTop: "L'INTELLIGENCE",
       titleAccent: 'FOOTBALL',
       subtitle: 'Matchs officiels en direct & analyses IA complètes au clic sur VOIR L’ANALYSE',
@@ -124,7 +122,7 @@ export const HeroIntelligence: React.FC<HeroIntelligenceProps> = ({
       onAction: onGoToFifa,
     },
     {
-      id: 'coupons-noel',
+      id: 'coupons-jour',
       badge: 'COUPON DU JOUR · 09H00',
       titleTop: 'COUPONS &',
       titleAccent: 'SCORES EXACTS',
@@ -223,7 +221,7 @@ export const HeroIntelligence: React.FC<HeroIntelligenceProps> = ({
   return (
     <div className="max-w-6xl mx-auto px-3 sm:px-5 pt-2 space-y-4">
       {/* ======================================================== */}
-      {/* 1. CARROUSEL DE BANNIÈRES AUTO-DÉFILANT (ÉDITION NOËL)   */}
+      {/* 1. CARROUSEL DE BANNIÈRES AUTO-DÉFILANT               */}
       {/* ======================================================== */}
       <section
         aria-label="Bannières principales DENJXZ12 BET"
@@ -233,9 +231,6 @@ export const HeroIntelligence: React.FC<HeroIntelligenceProps> = ({
         onTouchEnd={() => setIsPaused(false)}
         className={`relative overflow-hidden rounded-[26px] bg-gradient-to-br ${current.gradientClass} border border-sky-400/45 shadow-[0_14px_38px_rgba(14,165,233,0.24)] text-white p-4 sm:p-6 transition-colors duration-500`}
       >
-        {/* Guirlande lumineuse discrète en haut de carte */}
-        <ChristmasFairyLightsStrip className="absolute top-2.5 left-0 right-0 z-20 opacity-90" />
-
         {/* Arrière-plan du stade illuminé la nuit + halo bleu nuit/bleu lumineux/or */}
         <div className="absolute inset-0 z-0 pointer-events-none">
           <img
@@ -246,7 +241,6 @@ export const HeroIntelligence: React.FC<HeroIntelligenceProps> = ({
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#020817] via-[#040E24]/80 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#040E24]/92 via-transparent to-[#0B204A]/60" />
-          <Snowflake className="absolute right-4 bottom-3 w-28 h-28 text-white/[0.05] rotate-12" />
         </div>
 
         <AnimatePresence mode="wait" custom={slideDirection}>

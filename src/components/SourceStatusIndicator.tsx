@@ -47,7 +47,7 @@ export const SourceStatusIndicator: React.FC<SourceStatusIndicatorProps> = ({
   errorMessage = null,
   retryCountdown = null,
   onRefresh,
-  sourceLabel = 'Flux sportif DENJXZ12 BET',
+  sourceLabel: _sourceLabel,
   staleAfterMs = 90_000,
   className = '',
 }) => {
@@ -121,7 +121,7 @@ export const SourceStatusIndicator: React.FC<SourceStatusIndicatorProps> = ({
   > = {
     live: {
       title: 'Données synchronisées en temps réel',
-      subtitle: `${sourceLabel} · Actualisation auto 15 s`,
+      subtitle: 'Actualisation automatique toutes les 15 s',
       containerClass:
         'bg-white/95 dark:bg-[#061329]/95 border-emerald-200/90 dark:border-emerald-500/35 shadow-sm shadow-emerald-900/5',
       iconWrapClass:
@@ -134,7 +134,7 @@ export const SourceStatusIndicator: React.FC<SourceStatusIndicatorProps> = ({
     },
     syncing: {
       title: 'Synchronisation en cours…',
-      subtitle: `Mise à jour depuis ${sourceLabel}`,
+      subtitle: 'Actualisation des matchs et cotes en cours',
       containerClass:
         'bg-white/95 dark:bg-[#061329]/95 border-sky-200/90 dark:border-sky-500/40 shadow-sm shadow-sky-900/5',
       iconWrapClass:
@@ -148,7 +148,7 @@ export const SourceStatusIndicator: React.FC<SourceStatusIndicatorProps> = ({
     stale: {
       title:
         healthState === 'RECONNECTING'
-          ? 'Reconnexion à la source…'
+          ? 'Reconnexion en cours…'
           : 'Synchronisation différée',
       subtitle:
         errorMessage ||
@@ -191,7 +191,7 @@ export const SourceStatusIndicator: React.FC<SourceStatusIndicatorProps> = ({
     <section
       role="status"
       aria-live="polite"
-      aria-label="État de synchronisation de la source de données"
+      aria-label="État de synchronisation des données"
       className={`rounded-2xl border px-3.5 sm:px-4 py-3 backdrop-blur-sm transition-colors duration-300 ${view.containerClass} ${className}`}
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

@@ -630,9 +630,9 @@ export const AdminPanelModal: React.FC = () => {
                           <span className="font-mono text-[9px] text-blue-500 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/80 px-1.5 py-0.5 rounded font-bold">
                             #{u.id}
                           </span>
-                          {u.role === 'admin' && (
+                          {u.role === 'OWNER' && (
                             <span className="text-[9px] bg-indigo-600 text-white font-black px-1.5 py-0.5 rounded-full">
-                              ADMIN
+                              PROPRIÉTAIRE
                             </span>
                           )}
                           {isCurrentUser && (

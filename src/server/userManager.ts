@@ -1,6 +1,8 @@
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
 import { UserAccount, UserStatus } from '../types';
+import { ADMIN_EMAIL, OWNER_ACCOUNT_ID, isOwnerId } from './adminConfig';
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const USERS_FILE = path.join(DATA_DIR, 'users.json');
@@ -15,12 +17,47 @@ export interface StoredUser extends UserAccount {
   passwordHash?: string;
 }
 
-// Initialisation avec l'administrateur officiel
+// ==========================================================
+// Hachage sécurisé des mots de passe (scrypt + sel aléatoire)
+// ==========================================================
+export function hashPassword(plainPassword: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(plainPassword, salt, 64).toString('hex');
+  return `scrypt:${salt}:${derived}`;
+}
+
+export function isScryptHash(stored?: string): boolean {
+  return typeof stored === 'string' && stored.startsWith('scrypt:') && stored.split(':').length === 3;
+}
+
+export function verifyPasswordMatch(plainPassword: string, storedHash?: string): boolean {
+  if (!plainPassword || !storedHash) return false;
+  if (isScryptHash(storedHash)) {
+    const [, salt, hashHex] = storedHash.split(':');
+    if (!salt || !hashHex) return false;
+    try {
+      const derived = crypto.scryptSync(plainPassword, salt, 64);
+      const expected = Buffer.from(hashHex, 'hex');
+      if (derived.length !== expected.length) return false;
+      return crypto.timingSafeEqual(derived, expected);
+    } catch {
+      return false;
+    }
+  }
+  // Rétrocompatibilité temporaire avec les anciens mots de passe non hachés :
+  // comparaison à temps constant puis migration immédiate en scrypt lors d'une connexion réussie.
+  const a = Buffer.from(String(plainPassword), 'utf8');
+  const b = Buffer.from(String(storedHash), 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+// Initialisation avec le compte PROPRIÉTAIRE unique (aucun mot de passe en clair codé en dur si absent)
 export const DEFAULT_USERS: StoredUser[] = [
   {
-    id: 'admin-yeamadou',
-    email: 'yeamadou28@gmail.com',
-    name: 'DENJXZ12 (Administrateur)',
+    id: OWNER_ACCOUNT_ID,
+    email: ADMIN_EMAIL,
+    name: 'DENJXZ12 (Propriétaire)',
     avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
     authProvider: 'email',
     status: 'ACTIVE',
@@ -29,17 +66,33 @@ export const DEFAULT_USERS: StoredUser[] = [
     isUnlimited: true,
     isVip: true,
     vipExpiresAt: null,
-    vipPlan: 'Super Administrateur Illimité',
-    role: 'admin',
+    vipPlan: 'Propriétaire Unique Illimité',
+    role: 'OWNER',
+    tokenVersion: 1,
     createdAt: '2026-10-09T07:25:18.774Z',
     lastLoginAt: '2026-10-23T16:55:00.000Z',
-    planPurchased: 'Super Administrateur Illimité',
+    planPurchased: 'Propriétaire Unique Illimité',
     phoneOrWhatsApp: '+2250500075055',
-    passwordHash: 'admin'
-  }
+  },
 ];
 
 let lastGoodUsersCache: StoredUser[] | null = null;
+
+function sanitizeAccountForOutput(u: StoredUser): UserAccount {
+  const { passwordHash: _removed, ...safeUser } = u;
+  // Garantie absolue : seul OWNER_ACCOUNT_ID peut porter le rôle OWNER en sortie
+  const normalizedRole = isOwnerId(safeUser.id)
+    ? 'OWNER'
+    : String(safeUser.role || '').toUpperCase() === 'OWNER'
+    ? 'user'
+    : safeUser.role || 'user';
+  return {
+    ...safeUser,
+    role: normalizedRole,
+    tokenVersion: Number(safeUser.tokenVersion || 1),
+    isOnline: safeUser.isOnline === true,
+  };
+}
 
 /**
  * Lecture sécurisée et robuste des utilisateurs persistés
@@ -73,17 +126,44 @@ function readUsers(): StoredUser[] {
       return [...DEFAULT_USERS];
     }
 
-    // Toujours s'assurer que l'administrateur principal existe dans la liste
-    const hasAdmin = parsed.some((u: StoredUser) => (u.email || '').toLowerCase() === 'yeamadou28@gmail.com');
     let dirty = false;
-    if (!hasAdmin) {
+
+    // Assurer la présence du compte propriétaire unique identifié par OWNER_ACCOUNT_ID
+    const hasOwner = parsed.some((u: StoredUser) => isOwnerId(u.id));
+    if (!hasOwner) {
       parsed.unshift({ ...DEFAULT_USERS[0] });
       dirty = true;
     }
 
-    // Activation automatique des anciens comptes restés en PENDING + vérification VIP
     const nowMs = Date.now();
-    for (const u of parsed) {
+    for (const u of parsed as StoredUser[]) {
+      // Garantie absolue : SEUL OWNER_ACCOUNT_ID détient le rôle OWNER.
+      // Tout autre compte qui aurait reçu 'OWNER' ou 'SUPER_ADMIN' est rétrogradé immédiatement.
+      if (isOwnerId(u.id)) {
+        if (u.role !== 'OWNER') {
+          u.role = 'OWNER';
+          dirty = true;
+        }
+        if (u.status !== 'ACTIVE') {
+          u.status = 'ACTIVE';
+          dirty = true;
+        }
+        if (!u.tokenVersion || u.tokenVersion < 1) {
+          u.tokenVersion = 1;
+          dirty = true;
+        }
+      } else {
+        const r = String(u.role || '').toUpperCase();
+        if (r === 'OWNER' || r === 'SUPER_ADMIN') {
+          u.role = 'user';
+          dirty = true;
+        }
+        if (!u.tokenVersion || u.tokenVersion < 1) {
+          u.tokenVersion = 1;
+          dirty = true;
+        }
+      }
+
       if (u.status === 'PENDING') {
         u.status = 'ACTIVE';
         dirty = true;
@@ -112,9 +192,8 @@ function readUsers(): StoredUser[] {
  * Vérifie si un abonnement VIP a expiré et désactive automatiquement l'accès si dépassé
  */
 export function syncUserVipExpiration(user: StoredUser, nowMs: number = Date.now()): boolean {
-  const email = (user.email || '').trim().toLowerCase();
-  if (user.role === 'admin' || email === 'yeamadou28@gmail.com') {
-    if (!user.isVip || !user.isUnlimited) {
+  if (isOwnerId(user.id)) {
+    if (!user.isVip || !user.isUnlimited || user.vipExpiresAt !== null) {
       user.isVip = true;
       user.isUnlimited = true;
       user.vipExpiresAt = null;
@@ -123,7 +202,6 @@ export function syncUserVipExpiration(user: StoredUser, nowMs: number = Date.now
     return false;
   }
 
-  // Rétrocompatibilité : si un utilisateur avait isUnlimited=true avant l'ajout de isVip
   if (user.isVip === undefined && user.isUnlimited === true) {
     user.isVip = true;
     return true;
@@ -189,8 +267,8 @@ export function isTestAccount(u: { id?: string; email?: string; name?: string })
   const id = (u.id || '').toLowerCase();
   const email = (u.email || '').toLowerCase().trim();
 
+  if (isOwnerId(u.id)) return false;
   if (!email) return true;
-  if (email === 'yeamadou28@gmail.com') return false;
   if (LEGACY_TEST_IDS.includes(id) || id.startsWith('mock-') || id.startsWith('test-')) return true;
   if (/^test[-_.\d]*@/i.test(email) || /@test\./i.test(email) || /@example\.com$/i.test(email)) return true;
   return false;
@@ -221,6 +299,7 @@ function writeDeletedMarkers(markers: { ids: string[]; emails: string[] }): void
 }
 
 function markUserDeleted(userId?: string, email?: string): void {
+  if (isOwnerId(userId)) return; // Le propriétaire ne peut jamais être marqué supprimé
   const markers = readDeletedMarkers();
   if (userId && !markers.ids.includes(userId)) markers.ids.push(userId);
   if (email) {
@@ -241,6 +320,7 @@ function unmarkUserDeleted(userId?: string, email?: string): void {
 }
 
 export function isUserDeletedByAdmin(userId?: string, email?: string): boolean {
+  if (isOwnerId(userId)) return false;
   const markers = readDeletedMarkers();
   if (userId && markers.ids.includes(userId)) return true;
   if (email && markers.emails.includes(email.trim().toLowerCase())) return true;
@@ -248,16 +328,11 @@ export function isUserDeletedByAdmin(userId?: string, email?: string): boolean {
 }
 
 /**
- * Retourne TOUS les utilisateurs réels inscrits (sans comptes de test et sans supprimer aucun compte)
+ * Retourne TOUS les utilisateurs réels inscrits (sans mots de passe ni comptes de test)
  */
 export function getAllUsers(): UserAccount[] {
   const users = readUsers();
-  return users
-    .filter((u) => !isTestAccount(u))
-    .map(({ passwordHash, ...safeUser }) => ({
-      ...safeUser,
-      isOnline: safeUser.isOnline === true,
-    }));
+  return users.filter((u) => !isTestAccount(u)).map(sanitizeAccountForOutput);
 }
 
 export function getUserById(id: string): UserAccount | null {
@@ -265,11 +340,7 @@ export function getUserById(id: string): UserAccount | null {
   const users = readUsers();
   const u = users.find((x) => x.id === id);
   if (!u) return null;
-  const { passwordHash, ...safeUser } = u;
-  return {
-    ...safeUser,
-    isOnline: safeUser.isOnline === true,
-  };
+  return sanitizeAccountForOutput(u);
 }
 
 export function getUserByEmail(email: string): UserAccount | null {
@@ -278,64 +349,104 @@ export function getUserByEmail(email: string): UserAccount | null {
   const users = readUsers();
   const u = users.find((x) => (x.email || '').trim().toLowerCase() === normalized);
   if (!u) return null;
-  const { passwordHash, ...safeUser } = u;
-  return {
-    ...safeUser,
-    isOnline: safeUser.isOnline === true,
-  };
+  return sanitizeAccountForOutput(u);
+}
+
+export function getUserTokenVersion(userId: string): number {
+  const users = readUsers();
+  const u = users.find((x) => x.id === userId);
+  return Number(u?.tokenVersion || 1);
+}
+
+export function isUserPasswordScryptHashed(userId: string): boolean {
+  const users = readUsers();
+  const u = users.find((x) => x.id === userId);
+  return isScryptHash(u?.passwordHash);
+}
+
+export function verifyUserPassword(userId: string, plainPassword: string): boolean {
+  if (!userId || !plainPassword) return false;
+  const users = readUsers();
+  const u = users.find((x) => x.id === userId);
+  if (!u || !u.passwordHash) return false;
+  const matched = verifyPasswordMatch(plainPassword, u.passwordHash);
+  if (matched && !isScryptHash(u.passwordHash)) {
+    u.passwordHash = hashPassword(plainPassword);
+    writeUsers(users);
+  }
+  return matched;
+}
+
+export function updateUserPassword(userId: string, newPlainPassword: string): { tokenVersion: number } {
+  const clean = String(newPlainPassword || '');
+  if (clean.length < 6) {
+    throw new Error('Le mot de passe doit contenir au moins 6 caractères.');
+  }
+  const users = readUsers();
+  const u = users.find((x) => x.id === userId);
+  if (!u) {
+    throw new Error('Utilisateur non trouvé.');
+  }
+  u.passwordHash = hashPassword(clean);
+  u.tokenVersion = Number(u.tokenVersion || 1) + 1;
+  writeUsers(users);
+  return { tokenVersion: u.tokenVersion };
+}
+
+export function incrementUserTokenVersion(userId: string): number {
+  const users = readUsers();
+  const u = users.find((x) => x.id === userId);
+  if (!u) {
+    throw new Error('Utilisateur non trouvé.');
+  }
+  u.tokenVersion = Number(u.tokenVersion || 1) + 1;
+  writeUsers(users);
+  return u.tokenVersion;
 }
 
 /**
- * Enregistrement permanent d'un utilisateur
+ * Inscription d'un nouvel utilisateur normal (rôle strictement 'user').
+ * Refuse toute prise de contrôle d'un compte existant (y compris du propriétaire).
  */
 export function registerUser(
   email: string,
-  passwordHash: string,
+  plainPassword: string,
   name: string,
-  phoneOrWhatsApp?: string
+  phoneOrWhatsApp?: string,
+  options?: { allowExistingReturn?: boolean }
 ): UserAccount {
   const users = readUsers();
-  const normalizedEmail = email.trim().toLowerCase();
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+    throw new Error('Adresse e-mail invalide.');
+  }
+  if (!plainPassword || String(plainPassword).length < 4) {
+    throw new Error('Veuillez choisir un mot de passe d’au moins 4 caractères.');
+  }
 
   const existing = users.find((x) => x.email.toLowerCase() === normalizedEmail);
   if (existing) {
-    if (existing.status === 'SUSPENDED') {
-      throw new Error("Ce compte a été suspendu par l'administrateur.");
+    if (options?.allowExistingReturn && !isOwnerId(existing.id)) {
+      return sanitizeAccountForOutput(existing);
     }
-    if (phoneOrWhatsApp && !existing.phoneOrWhatsApp) {
-      existing.phoneOrWhatsApp = phoneOrWhatsApp.trim();
-    }
-    if (name && (!existing.name || existing.name === 'Utilisateur DENJXZ12')) {
-      existing.name = name.trim();
-    }
-    if (existing.status === 'PENDING') {
-      existing.status = 'ACTIVE';
-    }
-    existing.isOnline = true;
-    existing.lastLoginAt = new Date().toISOString();
-    writeUsers(users);
-    const { passwordHash: _, ...safeUser } = existing;
-    return {
-      ...safeUser,
-      isOnline: true,
-    };
+    throw new Error('Un compte existe déjà avec cet e-mail. Veuillez vous connecter.');
   }
 
-  const isAdminEmail = normalizedEmail === 'yeamadou28@gmail.com';
-
+  // Sécurité : l'inscription ne peut JAMAIS créer un compte OWNER ou admin
   const newUser: StoredUser = {
     id: `user-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
     email: normalizedEmail,
-    name: name.trim() || 'Utilisateur DENJXZ12',
+    name: String(name || '').trim() || 'Utilisateur DENJXZ12',
     authProvider: 'email',
-    passwordHash,
+    passwordHash: hashPassword(String(plainPassword)),
     status: 'ACTIVE',
     isOnline: true,
-    analysisCoins: isAdminEmail ? -1 : 0,
-    isUnlimited: isAdminEmail,
-    isVip: isAdminEmail,
+    analysisCoins: 0,
+    isUnlimited: false,
+    isVip: false,
     vipExpiresAt: null,
-    role: isAdminEmail ? 'admin' : 'user',
+    role: 'user',
+    tokenVersion: 1,
     createdAt: new Date().toISOString(),
     lastLoginAt: new Date().toISOString(),
     phoneOrWhatsApp: phoneOrWhatsApp?.trim() || undefined,
@@ -345,59 +456,37 @@ export function registerUser(
   writeUsers(users);
   unmarkUserDeleted(newUser.id, normalizedEmail);
 
-  const { passwordHash: _, ...safeUser } = newUser;
-  return {
-    ...safeUser,
-    isOnline: true,
-  };
+  return sanitizeAccountForOutput(newUser);
 }
 
 /**
- * Connexion d'un utilisateur existant
+ * Connexion d'un utilisateur existant avec vérification stricte du mot de passe.
+ * Migre automatiquement les anciens mots de passe en scrypt salé après vérification réussie.
  */
-export function loginUser(email: string, passwordHash: string): UserAccount {
+export function loginUser(email: string, plainPassword: string): UserAccount {
   const users = readUsers();
-  const normalizedEmail = email.trim().toLowerCase();
-  const isAdminEmail = normalizedEmail === 'yeamadou28@gmail.com';
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const user = users.find((x) => (x.email || '').trim().toLowerCase() === normalizedEmail);
 
-  let user = users.find((x) => x.email.toLowerCase() === normalizedEmail);
+  if (!user) {
+    throw new Error('Identifiants incorrects. Aucun compte trouvé avec cet e-mail.');
+  }
 
-  if (isAdminEmail) {
-    if (!user) {
-      user = {
-        id: 'admin-yeamadou',
-        email: 'yeamadou28@gmail.com',
-        name: 'DENJXZ12 (Administrateur)',
-        authProvider: 'email',
-        passwordHash,
-        status: 'ACTIVE',
-        isOnline: true,
-        analysisCoins: -1,
-        isUnlimited: true,
-        role: 'admin',
-        createdAt: new Date().toISOString(),
-        lastLoginAt: new Date().toISOString(),
-        planPurchased: 'Super Administrateur Illimité',
-        phoneOrWhatsApp: '+2250500075055',
-      };
-      users.unshift(user);
-    } else {
-      user.role = 'admin';
-      user.status = 'ACTIVE';
-      user.isUnlimited = true;
-      user.isVip = true;
-      user.vipExpiresAt = null;
-      user.analysisCoins = -1;
-      user.isOnline = true;
-      if (passwordHash) user.passwordHash = passwordHash;
-    }
-  } else {
-    if (!user) {
-      throw new Error('Identifiants incorrects. Aucun compte trouvé avec cet e-mail.');
-    }
-    if (user.passwordHash && user.passwordHash !== passwordHash) {
-      throw new Error('Mot de passe incorrect.');
-    }
+  if (!user.passwordHash) {
+    throw new Error('Ce compte utilise une autre méthode de connexion ou n’a pas encore de mot de passe défini.');
+  }
+
+  if (!verifyPasswordMatch(String(plainPassword || ''), user.passwordHash)) {
+    throw new Error('Mot de passe incorrect.');
+  }
+
+  if (!isOwnerId(user.id) && user.status === 'SUSPENDED') {
+    throw new Error("Ce compte a été suspendu par le propriétaire.");
+  }
+
+  // Migration transparente vers scrypt + sel aléatoire
+  if (!isScryptHash(user.passwordHash)) {
+    user.passwordHash = hashPassword(String(plainPassword));
   }
 
   syncUserVipExpiration(user);
@@ -409,99 +498,91 @@ export function loginUser(email: string, passwordHash: string): UserAccount {
   writeUsers(users);
   unmarkUserDeleted(user.id, normalizedEmail);
 
-  const { passwordHash: _, ...safeUser } = user;
-  return {
-    ...safeUser,
-    isOnline: true,
-  };
+  return sanitizeAccountForOutput(user);
 }
 
 /**
- * Connexion ou Inscription avec Google
+ * Connexion / inscription rapide :
+ * SÉCURITÉ STRICTE :
+ * - Ne peut JAMAIS accéder au compte propriétaire (OWNER_ACCOUNT_ID) ni à un compte déjà protégé par mot de passe.
+ * - Ne crée et n'attribue JAMAIS le rôle OWNER ou admin.
  */
 export function loginWithGoogle(email: string, name: string, avatarUrl?: string): UserAccount {
   const users = readUsers();
-  const normalizedEmail = email.trim().toLowerCase();
-  const isAdminEmail = normalizedEmail === 'yeamadou28@gmail.com';
-
-  let user = users.find((x) => x.email.toLowerCase() === normalizedEmail);
-
-  if (user) {
-    if (!isAdminEmail && user.status === 'SUSPENDED') {
-      throw new Error("Ce compte a été suspendu par l'administrateur.");
-    }
-    if (user.status === 'PENDING') {
-      user.status = 'ACTIVE';
-    }
-    user.isOnline = true;
-    user.lastLoginAt = new Date().toISOString();
-    if (avatarUrl && !user.avatarUrl) {
-      user.avatarUrl = avatarUrl;
-    }
-    if (name && name !== 'Utilisateur Google' && !user.name) {
-      user.name = name;
-    }
-    if (isAdminEmail) {
-      user.role = 'admin';
-      user.status = 'ACTIVE';
-      user.isUnlimited = true;
-      user.isVip = true;
-      user.vipExpiresAt = null;
-    }
-    syncUserVipExpiration(user);
-  } else {
-    user = {
-      id: `google-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
-      email: normalizedEmail,
-      name: name.trim() || 'Utilisateur Google',
-      avatarUrl: avatarUrl || '',
-      authProvider: 'google',
-      status: 'ACTIVE',
-      isOnline: true,
-      analysisCoins: isAdminEmail ? -1 : 0,
-      isUnlimited: isAdminEmail,
-      isVip: isAdminEmail,
-      vipExpiresAt: null,
-      role: isAdminEmail ? 'admin' : 'user',
-      createdAt: new Date().toISOString(),
-      lastLoginAt: new Date().toISOString(),
-    };
-    users.push(user);
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+    throw new Error('Adresse e-mail non valide.');
   }
 
-  writeUsers(users);
-  unmarkUserDeleted(user.id, normalizedEmail);
-  const { passwordHash, ...safeUser } = user;
-  return {
-    ...safeUser,
+  const existing = users.find((x) => (x.email || '').trim().toLowerCase() === normalizedEmail);
+  if (existing) {
+    if (isOwnerId(existing.id) || existing.role === 'OWNER' || existing.role === 'admin') {
+      throw new Error('Le compte propriétaire exige une connexion sécurisée par mot de passe.');
+    }
+    if (existing.passwordHash) {
+      throw new Error('Ce compte est protégé par mot de passe. Veuillez vous connecter avec votre e-mail et mot de passe.');
+    }
+    if (existing.status === 'SUSPENDED') {
+      throw new Error("Ce compte a été suspendu par le propriétaire.");
+    }
+    if (existing.status === 'PENDING') {
+      existing.status = 'ACTIVE';
+    }
+    existing.isOnline = true;
+    existing.lastLoginAt = new Date().toISOString();
+    if (avatarUrl && !existing.avatarUrl) {
+      existing.avatarUrl = avatarUrl;
+    }
+    if (name && name !== 'Utilisateur Google' && !existing.name) {
+      existing.name = name;
+    }
+    syncUserVipExpiration(existing);
+    writeUsers(users);
+    unmarkUserDeleted(existing.id, normalizedEmail);
+    return sanitizeAccountForOutput(existing);
+  }
+
+  const created: StoredUser = {
+    id: `google-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+    email: normalizedEmail,
+    name: String(name || '').trim() || 'Utilisateur Google',
+    avatarUrl: avatarUrl || '',
+    authProvider: 'google',
+    status: 'ACTIVE',
     isOnline: true,
+    analysisCoins: 0,
+    isUnlimited: false,
+    isVip: false,
+    vipExpiresAt: null,
+    role: 'user',
+    tokenVersion: 1,
+    createdAt: new Date().toISOString(),
+    lastLoginAt: new Date().toISOString(),
   };
+  users.push(created);
+  writeUsers(users);
+  unmarkUserDeleted(created.id, normalizedEmail);
+  return sanitizeAccountForOutput(created);
 }
 
 /**
- * Déconnexion d'un utilisateur : Met fin uniquement à sa session active (isOnline = false)
- * SANS JAMAIS supprimer son compte ni ses données !
+ * Déconnexion : met fin à la présence en ligne sans supprimer le compte ni ses données.
  */
 export function logoutUser(userId: string): boolean {
   if (!userId) return false;
   const users = readUsers();
-  const user = users.find((x) => x.id === userId || x.email.toLowerCase() === userId.toLowerCase());
+  const user = users.find((x) => x.id === userId);
   if (!user) return false;
-
   user.isOnline = false;
   writeUsers(users);
   return true;
 }
 
-/**
- * Mettre à jour l'état de connexion en direct d'un utilisateur
- */
 export function setUserOnline(userId: string, isOnline: boolean): boolean {
   if (!userId) return false;
   const users = readUsers();
-  const user = users.find((x) => x.id === userId || x.email.toLowerCase() === userId.toLowerCase());
+  const user = users.find((x) => x.id === userId);
   if (!user) return false;
-
   user.isOnline = isOnline;
   if (isOnline) {
     user.lastLoginAt = new Date().toISOString();
@@ -511,6 +592,9 @@ export function setUserOnline(userId: string, isOnline: boolean): boolean {
 }
 
 export function updateUserStatus(userId: string, newStatus: UserStatus): UserAccount {
+  if (isOwnerId(userId)) {
+    throw new Error('Le compte propriétaire unique ne peut pas être suspendu ou modifié.');
+  }
   const users = readUsers();
   const user = users.find((x) => x.id === userId);
   if (!user) {
@@ -518,13 +602,12 @@ export function updateUserStatus(userId: string, newStatus: UserStatus): UserAcc
   }
 
   user.status = newStatus;
+  if (newStatus === 'SUSPENDED') {
+    user.tokenVersion = Number(user.tokenVersion || 1) + 1;
+    user.isOnline = false;
+  }
   writeUsers(users);
-
-  const { passwordHash, ...safeUser } = user;
-  return {
-    ...safeUser,
-    isOnline: safeUser.isOnline === true,
-  };
+  return sanitizeAccountForOutput(user);
 }
 
 export function updateUserCoins(
@@ -550,17 +633,9 @@ export function updateUserCoins(
   if (user.status === 'PENDING') user.status = 'ACTIVE';
 
   writeUsers(users);
-
-  const { passwordHash, ...safeUser } = user;
-  return {
-    ...safeUser,
-    isOnline: safeUser.isOnline === true,
-  };
+  return sanitizeAccountForOutput(user);
 }
 
-/**
- * Activation / Désactivation manuelle et gestion de la date d'expiration VIP (Football Réel + FIFA Virtuel)
- */
 export function setUserVipAccess(
   userId: string,
   options: {
@@ -575,11 +650,13 @@ export function setUserVipAccess(
   if (!user) {
     throw new Error('Utilisateur non trouvé.');
   }
+  if (isOwnerId(user.id)) {
+    return sanitizeAccountForOutput(user);
+  }
 
   const now = new Date();
   if (options.isVip) {
     let resolvedExpiry: string | null = null;
-
     if (options.vipExpiresAt !== undefined) {
       if (options.vipExpiresAt === null || options.vipExpiresAt === '') {
         resolvedExpiry = null;
@@ -609,8 +686,6 @@ export function setUserVipAccess(
         ? `VIP jusqu'au ${new Date(resolvedExpiry).toLocaleDateString('fr-FR')}`
         : 'VIP Illimité');
     user.planPurchased = user.vipPlan;
-
-    // Si l'utilisateur était en attente, activer automatiquement son compte
     if (user.status === 'PENDING') {
       user.status = 'ACTIVE';
     }
@@ -624,12 +699,7 @@ export function setUserVipAccess(
 
   syncUserVipExpiration(user, now.getTime());
   writeUsers(users);
-
-  const { passwordHash, ...safeUser } = user;
-  return {
-    ...safeUser,
-    isOnline: safeUser.isOnline === true,
-  };
+  return sanitizeAccountForOutput(user);
 }
 
 export function consumeCoin(
@@ -641,15 +711,12 @@ export function consumeCoin(
   if (!user) {
     throw new Error('Utilisateur non trouvé.');
   }
-
   if (user.status !== 'ACTIVE') {
     throw new Error('Compte non actif ou suspendu.');
   }
-
   if (!user.unlockedMatchIds) {
     user.unlockedMatchIds = [];
   }
-
   if (user.isUnlimited || user.analysisCoins === -1) {
     if (matchId && !user.unlockedMatchIds.includes(matchId)) {
       user.unlockedMatchIds.push(matchId);
@@ -657,97 +724,47 @@ export function consumeCoin(
     }
     return { success: true, remainingCoins: -1, isUnlimited: true, unlockedMatchIds: user.unlockedMatchIds };
   }
-
   if (matchId && user.unlockedMatchIds.includes(matchId)) {
     return { success: true, remainingCoins: user.analysisCoins, isUnlimited: false, unlockedMatchIds: user.unlockedMatchIds };
   }
-
   if (user.analysisCoins <= 0) {
-    throw new Error('Solde de pièces insuffisant (0 pièce). Veuillez recharger auprès de l\'administrateur.');
+    throw new Error("Solde de pièces insuffisant (0 pièce). Veuillez recharger auprès du propriétaire.");
   }
-
   user.analysisCoins -= 1;
   if (matchId && !user.unlockedMatchIds.includes(matchId)) {
     user.unlockedMatchIds.push(matchId);
   }
   writeUsers(users);
-
   return { success: true, remainingCoins: user.analysisCoins, isUnlimited: false, unlockedMatchIds: user.unlockedMatchIds };
 }
 
-export function restoreUserSession(snapshot: Partial<UserAccount>): UserAccount | null {
-  const email = (snapshot.email || '').trim().toLowerCase();
-  const id = (snapshot.id || '').trim();
-  if (!email && !id) return null;
-
-  // Si l'administrateur a explicitement supprimé ce compte, ne pas le restaurer
-  if (isUserDeletedByAdmin(id, email)) {
-    return null;
-  }
+/**
+ * Restauration strictement vérifiée par jeton signé côté serveur.
+ * Ne crée JAMAIS de compte et n'accepte JAMAIS de rôle fourni par le client.
+ */
+export function restoreUserSession(verifiedUserId: string): UserAccount | null {
+  const id = String(verifiedUserId || '').trim();
+  if (!id) return null;
+  if (isUserDeletedByAdmin(id)) return null;
 
   const users = readUsers();
-  let existing = users.find(
-    (x) => (id && x.id === id) || (email && (x.email || '').trim().toLowerCase() === email)
-  );
+  const existing = users.find((x) => x.id === id);
+  if (!existing) return null;
 
-  if (existing) {
-    syncUserVipExpiration(existing);
-    if (existing.status === 'PENDING') {
-      existing.status = 'ACTIVE';
-    }
-    existing.isOnline = true;
-    existing.lastLoginAt = new Date().toISOString();
-    writeUsers(users);
-    const { passwordHash, ...safeUser } = existing;
-    return {
-      ...safeUser,
-      isOnline: true,
-    };
+  syncUserVipExpiration(existing);
+  if (existing.status === 'PENDING') {
+    existing.status = 'ACTIVE';
   }
-
-  if (!email) return null;
-
-  const isAdminEmail = email === 'yeamadou28@gmail.com';
-  const restoredStatus =
-    isAdminEmail
-      ? 'ACTIVE'
-      : snapshot.status === 'SUSPENDED'
-      ? 'SUSPENDED'
-      : 'ACTIVE';
-  const restored: StoredUser = {
-    id: id || `user-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
-    email,
-    name: (snapshot.name || (isAdminEmail ? 'DENJXZ12 (Administrateur)' : 'Utilisateur DENJXZ12')).trim(),
-    avatarUrl: snapshot.avatarUrl || '',
-    authProvider: snapshot.authProvider || 'email',
-    status: restoredStatus,
-    isOnline: true,
-    analysisCoins: isAdminEmail ? -1 : typeof snapshot.analysisCoins === 'number' ? snapshot.analysisCoins : 0,
-    isUnlimited: isAdminEmail ? true : Boolean(snapshot.isUnlimited),
-    isVip: isAdminEmail ? true : snapshot.isVip !== undefined ? Boolean(snapshot.isVip) : Boolean(snapshot.isUnlimited),
-    vipExpiresAt: isAdminEmail ? null : snapshot.vipExpiresAt ?? null,
-    vipActivatedAt: snapshot.vipActivatedAt,
-    vipPlan: snapshot.vipPlan,
-    role: isAdminEmail ? 'admin' : snapshot.role || 'user',
-    createdAt: snapshot.createdAt || new Date().toISOString(),
-    lastLoginAt: new Date().toISOString(),
-    planPurchased: snapshot.planPurchased,
-    phoneOrWhatsApp: snapshot.phoneOrWhatsApp,
-    unlockedMatchIds: Array.isArray(snapshot.unlockedMatchIds) ? snapshot.unlockedMatchIds : [],
-  };
-
-  syncUserVipExpiration(restored);
-  users.push(restored);
+  existing.isOnline = true;
+  existing.lastLoginAt = new Date().toISOString();
   writeUsers(users);
-
-  const { passwordHash, ...safeUser } = restored;
-  return {
-    ...safeUser,
-    isOnline: true,
-  };
+  return sanitizeAccountForOutput(existing);
 }
 
 export function deleteUser(userId: string): boolean {
+  if (isOwnerId(userId)) {
+    throw new Error('Impossible de supprimer le compte propriétaire unique.');
+  }
   let users = readUsers();
   const target = users.find((x) => x.id === userId);
   const initialLen = users.length;
@@ -777,11 +794,7 @@ export function updateUserProfile(
   if (updates.phoneOrWhatsApp !== undefined) user.phoneOrWhatsApp = updates.phoneOrWhatsApp.trim();
   if (updates.avatarUrl !== undefined) user.avatarUrl = updates.avatarUrl.trim();
   writeUsers(users);
-  const { passwordHash, ...safeUser } = user;
-  return {
-    ...safeUser,
-    isOnline: safeUser.isOnline === true,
-  };
+  return sanitizeAccountForOutput(user);
 }
 
 export function getUserFavoriteLeagues(userId: string): string[] {
@@ -831,8 +844,7 @@ export function updateUserFavoriteLeagues(
 export function purgeTestAccounts(): { deletedCount: number } {
   let users = readUsers();
   const initialLen = users.length;
-  users = users.filter((x) => !isTestAccount(x));
+  users = users.filter((x) => isOwnerId(x.id) || !isTestAccount(x));
   writeUsers(users);
   return { deletedCount: initialLen - users.length };
 }
-

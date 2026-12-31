@@ -837,7 +837,7 @@ export const SegaTab: React.FC<{ onOpenFortune?: () => void }> = ({ onOpenFortun
                         <span className="dz-competition truncate">{m.leagueName}</span>
                         <span aria-hidden="true" className="text-slate-300">·</span>
                         <span className="dz-meta truncate">
-                          {m.sourceType === 'API_22BET' ? 'Flux officiel' : 'Saisie manuelle'}
+                          {m.sourceType === 'API_22BET' ? 'Synchronisé' : 'Saisie manuelle'}
                         </span>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">

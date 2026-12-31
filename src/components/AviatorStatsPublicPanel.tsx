@@ -200,10 +200,10 @@ export const AviatorStatsPublicPanel: React.FC = () => {
           <ShieldAlert className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
           <div>
             <div className="font-extrabold text-amber-200 uppercase tracking-wide text-[10.5px]">
-              Résultats réels 1xBet non connectés
+              Tirages en direct non connectés
             </div>
             <span>
-              Ces chiffres <strong>ne sont pas des résultats observés en direct sur 1xBet</strong>. Sans flux API officiel autorisé, aucun tirage individuel 1xBet n’est récupéré ni affiché ici.
+              Ces chiffres sont des <strong>modélisations statistiques</strong> et ne représentent pas des manches individuelles observées en temps réel.
             </span>
           </div>
         </div>

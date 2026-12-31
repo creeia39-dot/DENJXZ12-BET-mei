@@ -16,7 +16,9 @@ import {
   Sparkles,
   UserCheck,
   MessageSquare,
+  Lock,
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import type { UserAccount } from '../types';
 
 type InboxCategory = 'admin' | 'support' | 'announcement' | 'update' | 'account';
@@ -116,8 +118,15 @@ export const AdminInboxPanel: React.FC<AdminInboxPanelProps> = ({
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
   const [replyingId, setReplyingId] = useState<string | null>(null);
+  const { verifyOwnerStepUp } = useAuth();
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [pendingStepUpAction, setPendingStepUpAction] = useState<
+    null | { type: 'send' } | { type: 'delete'; msgId: string }
+  >(null);
+  const [stepUpSecret, setStepUpSecret] = useState<string>('');
+  const [stepUpError, setStepUpError] = useState<string | null>(null);
+  const [isVerifyingStepUp, setIsVerifyingStepUp] = useState<boolean>(false);
 
   const filteredUsers = useMemo(() => {
     const q = recipientSearch.trim().toLowerCase();
@@ -150,23 +159,8 @@ export const AdminInboxPanel: React.FC<AdminInboxPanelProps> = ({
     loadHistory();
   }, [loadHistory]);
 
-  const handleSend = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const executeSend = async () => {
     setFeedback(null);
-
-    if (targetType === 'direct' && !recipientId) {
-      setFeedback({ type: 'error', text: 'Veuillez sélectionner un utilisateur destinataire.' });
-      return;
-    }
-    if (subject.trim().length < 2) {
-      setFeedback({ type: 'error', text: 'Veuillez saisir un objet (au moins 2 caractères).' });
-      return;
-    }
-    if (body.trim().length < 2) {
-      setFeedback({ type: 'error', text: 'Veuillez saisir le contenu du message.' });
-      return;
-    }
-
     const preset = ACTION_PRESETS[actionPresetIdx] || ACTION_PRESETS[0];
     setIsSending(true);
     try {
@@ -186,6 +180,12 @@ export const AdminInboxPanel: React.FC<AdminInboxPanelProps> = ({
         }),
       });
       const data = await res.json().catch(() => null);
+      if (res.status === 403 && data?.stepUpRequired) {
+        setStepUpError(null);
+        setStepUpSecret('');
+        setPendingStepUpAction({ type: 'send' });
+        return;
+      }
       if (!res.ok || !data?.success) {
         setFeedback({ type: 'error', text: data?.error || 'Impossible d’envoyer ce message.' });
         return;
@@ -207,6 +207,26 @@ export const AdminInboxPanel: React.FC<AdminInboxPanelProps> = ({
     } finally {
       setIsSending(false);
     }
+  };
+
+  const handleSend = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFeedback(null);
+
+    if (targetType === 'direct' && !recipientId) {
+      setFeedback({ type: 'error', text: 'Veuillez sélectionner un utilisateur destinataire.' });
+      return;
+    }
+    if (subject.trim().length < 2) {
+      setFeedback({ type: 'error', text: 'Veuillez saisir un objet (au moins 2 caractères).' });
+      return;
+    }
+    if (body.trim().length < 2) {
+      setFeedback({ type: 'error', text: 'Veuillez saisir le contenu du message.' });
+      return;
+    }
+
+    await executeSend();
   };
 
   const handleExpandMessage = async (msg: StoredInboxMessage) => {
@@ -262,18 +282,52 @@ export const AdminInboxPanel: React.FC<AdminInboxPanelProps> = ({
       const res = await authFetch(`/api/admin/inbox/${encodeURIComponent(msgId)}`, {
         method: 'DELETE',
       });
+      const data = await res.json().catch(() => null);
+      if (res.status === 403 && data?.stepUpRequired) {
+        setStepUpError(null);
+        setStepUpSecret('');
+        setPendingStepUpAction({ type: 'delete', msgId });
+        return;
+      }
       if (res.ok) {
         setConfirmDeleteId(null);
         if (expandedId === msgId) setExpandedId(null);
         setMessages((prev) => prev.filter((m) => m.id !== msgId));
         onNotify('Message supprimé.');
       } else {
-        onNotify('Impossible de supprimer ce message.');
+        onNotify(data?.error || 'Impossible de supprimer ce message.');
       }
     } catch {
       onNotify('Erreur réseau lors de la suppression.');
     } finally {
       setDeletingId(null);
+    }
+  };
+
+  const handleConfirmStepUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pendingStepUpAction || !stepUpSecret.trim()) {
+      setStepUpError('Veuillez saisir votre mot de passe propriétaire ou code de sécurité.');
+      return;
+    }
+    setIsVerifyingStepUp(true);
+    setStepUpError(null);
+    try {
+      const result = await verifyOwnerStepUp(stepUpSecret.trim());
+      if (!result.success) {
+        setStepUpError(result.error || 'Authentification renforcée refusée.');
+        return;
+      }
+      const action = pendingStepUpAction;
+      setPendingStepUpAction(null);
+      setStepUpSecret('');
+      if (action.type === 'send') {
+        await executeSend();
+      } else {
+        await handleDelete(action.msgId);
+      }
+    } finally {
+      setIsVerifyingStepUp(false);
     }
   };
 
@@ -690,6 +744,69 @@ export const AdminInboxPanel: React.FC<AdminInboxPanelProps> = ({
               );
             })
           )}
+        </div>
+      )}
+
+      {pendingStepUpAction && (
+        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <form
+            onSubmit={handleConfirmStepUp}
+            className="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl p-5 border border-amber-400/50 shadow-2xl space-y-4"
+          >
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <Lock className="w-5 h-5" />
+              </div>
+              <div>
+                <h4 className="font-black text-sm text-slate-900 dark:text-white">
+                  Vérification propriétaire requise
+                </h4>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  {pendingStepUpAction.type === 'send'
+                    ? 'L’envoi d’une annonce à tous les utilisateurs nécessite une confirmation renforcée.'
+                    : 'La suppression définitive d’un message nécessite une confirmation renforcée.'}
+                </p>
+              </div>
+            </div>
+
+            {stepUpError && (
+              <div className="px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-bold">
+                {stepUpError}
+              </div>
+            )}
+
+            <input
+              type="password"
+              value={stepUpSecret}
+              onChange={(e) => setStepUpSecret(e.target.value)}
+              placeholder="Mot de passe propriétaire ou PIN"
+              autoFocus
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0284C7]"
+            />
+
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setPendingStepUpAction(null);
+                  setStepUpSecret('');
+                  setStepUpError(null);
+                }}
+                disabled={isVerifyingStepUp}
+                className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold"
+              >
+                Annuler
+              </button>
+              <button
+                type="submit"
+                disabled={isVerifyingStepUp}
+                className="px-4 py-2 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-black flex items-center gap-1.5 disabled:opacity-60"
+              >
+                {isVerifyingStepUp && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>Confirmer et exécuter</span>
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>

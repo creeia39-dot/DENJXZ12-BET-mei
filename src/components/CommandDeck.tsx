@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { StatusFilter, MatchData } from '../types';
-import { Calendar, Search, X, Filter, Snowflake, Trophy } from 'lucide-react';
+import { Calendar, Search, X, Filter, Trophy } from 'lucide-react';
 
 interface CommandDeckProps {
   selectedDateStr: string;
@@ -76,7 +76,6 @@ export const CommandDeck: React.FC<CommandDeckProps> = ({
           >
             <Calendar className="w-3.5 h-3.5 text-amber-200" />
             <span className="capitalize">Aujourd&apos;hui · {todayFormatted}</span>
-            <Snowflake className="w-3 h-3 text-amber-200/80" />
           </button>
 
           {onGoToLeagues && (

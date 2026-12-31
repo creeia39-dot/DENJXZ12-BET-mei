@@ -410,7 +410,7 @@ export const SegaLiveMatchModal: React.FC<SegaLiveMatchModalProps> = ({
 
             {match.videoId && (
               <div className="relative z-10 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-300">
-                <span>Flux officiel identifié : {match.videoId}</span>
+                <span>Match #{match.videoId}</span>
                 <span>Télémétrie live active (3s)</span>
               </div>
             )}

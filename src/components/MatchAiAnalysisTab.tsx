@@ -1303,7 +1303,7 @@ export const MatchAiAnalysisTab: React.FC<MatchAiAnalysisTabProps> = ({
                           </div>
                         ) : (
                           <div className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs font-semibold text-amber-800">
-                            Donnée indisponible dans les flux officiels actuels
+                            Donnée indisponible actuellement
                           </div>
                         )}
                         <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
@@ -1314,13 +1314,11 @@ export const MatchAiAnalysisTab: React.FC<MatchAiAnalysisTabProps> = ({
                   </div>
                 )}
 
-                {/* Pied de page Sources officielles */}
-                <div className="rounded-2xl bg-white border border-slate-200/80 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 shadow-xs">
+                {/* Horodatage de l'analyse */}
+                <div className="rounded-2xl bg-white border border-slate-200/80 px-4 py-2.5 flex items-center justify-between gap-2 text-[11px] text-slate-500 shadow-xs">
                   <div className="flex items-center gap-2 min-w-0">
                     <Info className="w-3.5 h-3.5 text-[#0052CC] shrink-0" />
-                    <span className="truncate">
-                      Sources officielles : {analysis.realDossier.dataSourcesUsed.join(' · ')}
-                    </span>
+                    <span className="truncate">Analyse statistique générée par DENJXZ12 BET</span>
                   </div>
                   <span className="font-mono tabular-nums shrink-0">
                     {new Date(analysis.generatedAt).toLocaleTimeString('fr-FR')}
@@ -1449,7 +1447,7 @@ export const MatchAiAnalysisTab: React.FC<MatchAiAnalysisTabProps> = ({
           <div className="rounded-3xl bg-white border border-slate-200/80 p-8 text-center space-y-2 shadow-sm">
             <p className="text-sm font-black text-slate-900">Aucune rencontre trouvée</p>
             <p className="text-xs text-slate-500">
-              Modifiez vos filtres ou actualisez les flux officiels.
+              Modifiez vos filtres ou actualisez la liste des matchs.
             </p>
           </div>
         ) : (

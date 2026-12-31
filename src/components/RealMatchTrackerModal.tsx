@@ -441,18 +441,13 @@ export const LiveMatchTrackerPanel: React.FC<LiveMatchTrackerPanelProps> = ({
           <p className="text-xs font-bold text-slate-200">
             Commentaires &amp; Actions en direct ({tracker?.events?.length ?? 0})
           </p>
-          {tracker?.sourceLabel && (
-            <span className="text-[10px] text-slate-400 truncate max-w-[55%]">
-              {tracker.sourceLabel}
-            </span>
-          )}
         </div>
 
         {!tracker?.events || tracker.events.length === 0 ? (
           <p className="text-xs text-slate-400 py-2">
             {status === 'UPCOMING'
               ? 'Les actions minute par minute apparaîtront ici dès le coup d’envoi officiel.'
-              : 'Aucune action enregistrée sur le flux officiel pour le moment.'}
+              : 'Aucune action enregistrée pour le moment.'}
           </p>
         ) : (
           <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
